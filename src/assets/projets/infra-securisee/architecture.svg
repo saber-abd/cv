@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="JetBrains Mono, Consolas, monospace">
+  <rect width="1600" height="1000" fill="#171914"/>
+  <g fill="none" stroke="#ecebe4" stroke-width="2">
+    <rect x="90" y="420" width="250" height="160" rx="6"/>
+    <rect x="450" y="190" width="300" height="160" rx="6"/>
+    <rect x="450" y="650" width="300" height="160" rx="6"/>
+    <rect x="860" y="190" width="300" height="160" rx="6"/>
+    <rect x="860" y="650" width="300" height="160" rx="6"/>
+    <rect x="1260" y="420" width="260" height="160" rx="6"/>
+  </g>
+  <g stroke="#c8f560" stroke-width="2.5" fill="none">
+    <path d="M340 470 L450 270"/>
+    <path d="M340 530 L450 730"/>
+    <path d="M750 270 L860 270"/>
+    <path d="M750 730 L860 730"/>
+    <path d="M1160 270 L1260 470"/>
+    <path d="M1160 730 L1260 530"/>
+  </g>
+  <g fill="#ecebe4" font-size="32">
+    <text x="215" y="492" text-anchor="middle">Git</text>
+    <text x="600" y="258" text-anchor="middle">YAML + cloud-init</text>
+    <text x="600" y="718" text-anchor="middle">Terraform</text>
+    <text x="1010" y="258" text-anchor="middle">VM KVM</text>
+    <text x="1010" y="718" text-anchor="middle">VM Proxmox</text>
+    <text x="1390" y="492" text-anchor="middle">Ansible</text>
+  </g>
+  <g fill="#8b8a80" font-size="23">
+    <text x="215" y="538" text-anchor="middle">PR relue, CI</text>
+    <text x="600" y="302" text-anchor="middle">garde-fous de validation</text>
+    <text x="600" y="762" text-anchor="middle">clone d’un modèle</text>
+    <text x="1010" y="302" text-anchor="middle">SSH par clé</text>
+    <text x="1010" y="762" text-anchor="middle">SSH par clé</text>
+    <text x="1390" y="538" text-anchor="middle">rôle commun</text>
+  </g>
+  <g fill="#8b8a80" font-size="24">
+    <text x="800" y="920" text-anchor="middle">même résultat partout : comptes nominatifs, nftables en refus par défaut, journaux centralisés</text>
+  </g>
+</svg>

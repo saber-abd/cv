@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCv } from '../data';
+import { t } from '../i18n';
+import { LANGS, localizedPath } from '../lib/path';
+
+// Une seule page 404 pour tout le site : la langue est déduite de l'URL côté navigateur.
+const textes = Object.fromEntries(
+  LANGS.map((l) => [l, { titre: t(l, 'erreur.titre'), phrase: getCv(l).blagues.quatreCentQuatre, retour: t(l, 'erreur.retour'), href: localizedPath(l, 'home') }]),
+);
+const fr = textes.fr;
+---
+<Base lang="fr" route="home" title={fr.titre} noindex>
+  <section class="conteneur flex min-h-[80svh] flex-col justify-center gap-10 pt-24">
+    <div>
+      <p class="font-mono text-sm text-muted" data-404="titre">{fr.titre}</p>
+      <h1 class="mt-3 max-w-[18ch] text-[clamp(2.25rem,6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.03em]" data-404="phrase">{fr.phrase}</h1>
+    </div>
+    <pre class="trace font-mono text-sm leading-7 text-muted" aria-hidden="true"><span>1  box-maison          1.2 ms</span>
+<span>2  fai-toulouse        8.4 ms</span>
+<span>3  ???                  *  *  *</span>
+<span>4  ???                  *  *  *</span></pre>
+    <a class="self-start rounded-full bg-accent px-5 py-2.5 font-medium text-accent-ink no-underline" href={fr.href} data-404="retour">{fr.retour}</a>
+  </section>
+</Base>
+
+<script is:inline define:vars={{ textes }}>
+  var seg = location.pathname.replace(/^\/cv\//, '').split('/')[0];
+  var tx = textes[seg];
+  if (tx) {
+    document.documentElement.lang = seg;
+    document.querySelector('[data-404="titre"]').textContent = tx.titre;
+    document.querySelector('[data-404="phrase"]').textContent = tx.phrase;
+    var a = document.querySelector('[data-404="retour"]');
+    a.textContent = tx.retour;
+    a.setAttribute('href', tx.href);
+  }
+</script>
+
+<style>
+  .js .trace span {
+    opacity: 0;
+    animation: ligne 0.01s forwards;
+  }
+  .js .trace span:nth-child(1) { animation-delay: 0.2s; }
+  .js .trace span:nth-child(2) { animation-delay: 0.6s; }
+  .js .trace span:nth-child(3) { animation-delay: 1.4s; }
+  .js .trace span:nth-child(4) { animation-delay: 2.2s; }
+  @keyframes ligne { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .js .trace span { opacity: 1; animation: none; }
+  }
+</style>

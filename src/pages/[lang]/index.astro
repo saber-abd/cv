@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import DefilementLisse from '../../components/DefilementLisse.astro';
+import IndicateurSaut from '../../components/IndicateurSaut.astro';
+import Heros from '../../components/accueil/Heros.astro';
+import Profil from '../../components/accueil/Profil.astro';
+import Parcours from '../../components/accueil/Parcours.astro';
+import Alternance from '../../components/accueil/Alternance.astro';
+import CartesEmpilees from '../../components/projets/CartesEmpilees.astro';
+import Competences from '../../components/accueil/Competences.astro';
+import LanguesInterets from '../../components/accueil/LanguesInterets.astro';
+import Contact from '../../components/accueil/Contact.astro';
+import { LANGS, type Lang } from '../../lib/path';
+import { t, type UiKey } from '../../i18n';
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+// Les huit sauts de l'accueil, avec leur latence affichée par l'indicateur.
+const sauts: { id: string; cle: UiKey; ms: string }[] = [
+  { id: 'liaison', cle: 'section.heros', ms: '0.4' },
+  { id: 'profil', cle: 'section.profil', ms: '2.1' },
+  { id: 'parcours', cle: 'section.parcours', ms: '4.8' },
+  { id: 'alternance', cle: 'section.alternance', ms: '7.3' },
+  { id: 'projets', cle: 'section.projets', ms: '9.6' },
+  { id: 'competences', cle: 'section.competences', ms: '12.2' },
+  { id: 'langues', cle: 'section.langues', ms: '14.9' },
+  { id: 'contact', cle: 'section.contact', ms: '18.0' },
+];
+---
+<Base lang={lang} route="home">
+  <Heros lang={lang} ms={sauts[0].ms} />
+  <Profil lang={lang} ms={sauts[1].ms} />
+  <Parcours lang={lang} ms={sauts[2].ms} />
+  <Alternance lang={lang} ms={sauts[3].ms} />
+  <CartesEmpilees lang={lang} ms={sauts[4].ms} />
+  <Competences lang={lang} ms={sauts[5].ms} />
+  <LanguesInterets lang={lang} ms={sauts[6].ms} />
+  <Contact lang={lang} ms={sauts[7].ms} />
+  <IndicateurSaut lang={lang} />
+  <DefilementLisse />
+</Base>
+
+<script>
+  import { initReveal } from '../../lib/motion/reveal';
+  import { wireScroll } from '../../lib/motion/gsap';
+  initReveal();
+  wireScroll();
+</script>

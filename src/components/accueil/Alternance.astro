@@ -1,0 +1,43 @@
+---
+import Terminal from '../Terminal.astro';
+import IllustrationTableau from './IllustrationTableau.astro';
+import type { Lang } from '../../lib/path';
+import { t } from '../../i18n';
+import { getCv } from '../../data';
+import { outilGo } from '../../data/terminaux/outil-go';
+
+interface Props {
+  lang: Lang;
+  ms: string;
+}
+const { lang, ms } = Astro.props;
+const { alternance } = getCv(lang);
+---
+<section id="alternance" data-saut data-saut-nom={t(lang, 'section.alternance')} data-saut-ms={ms} class="border-t border-line">
+  <div class="conteneur grid gap-x-8 gap-y-14 py-28 md:py-40 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <h2 class="text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.03em]">{t(lang, 'alternance.titre')}</h2>
+      <p class="mt-6 text-lg">{alternance.poste}</p>
+      <p class="text-muted">{alternance.lieu}</p>
+      <p class="tnum text-muted">{alternance.dates}</p>
+
+      <dl class="mt-12 border-b border-line" data-reveal-group>
+        {alternance.volets.map((v) => (
+          <div class="border-t border-line py-5">
+            <dt class="font-medium">{v.titre}</dt>
+            <dd class="mt-1.5 text-muted">{v.texte}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="space-y-6 lg:col-span-6 lg:col-start-7 lg:pt-3">
+      <div data-reveal>
+        <IllustrationTableau />
+      </div>
+      <div data-reveal data-reveal-delay="120">
+        <Terminal lang={lang} titre="~/outils" lignes={outilGo[lang]} legende={alternance.legendeIllustration} />
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,32 @@
+import type { LigneTerminal } from './types';
+
+// Session réelle contre les serveurs du projet (V3), adresses remplacées par des adresses neutres.
+export const messageriePython: LigneTerminal[] = [
+  { genre: 'note', texte: '# SMTP, port 65434' },
+  { genre: 'sortie', texte: 'S: 220 Service Ready' },
+  { genre: 'entree', texte: 'HELO localhost' },
+  { genre: 'sortie', texte: 'S: 250 Ok' },
+  { genre: 'entree', texte: 'MAIL FROM:<saber@exemple.fr>' },
+  { genre: 'sortie', texte: 'S: 250 Sender OK' },
+  { genre: 'entree', texte: 'RCPT TO:<recruteur@exemple.fr>' },
+  { genre: 'sortie', texte: 'S: 250 Recipient OK' },
+  { genre: 'entree', texte: 'DATA' },
+  { genre: 'sortie', texte: 'S: 354 Envoyez votre mail.' },
+  { genre: 'entree', texte: 'Bonjour, le serveur SMTP du projet fonctionne.' },
+  { genre: 'entree', texte: '.' },
+  { genre: 'sortie', texte: 'S: 250 OK' },
+  { genre: 'entree', texte: 'EHLO test' },
+  { genre: 'sortie', texte: 'S: 502 Commande non implémentée' },
+  { genre: 'entree', texte: 'QUIT' },
+  { genre: 'sortie', texte: 'S: 221 Fermeture connexion' },
+  { genre: 'note', texte: '# POP3, port 65433', pause: 500 },
+  { genre: 'sortie', texte: 'S: +OK Service Ready' },
+  { genre: 'entree', texte: 'STAT recruteur@exemple.fr' },
+  { genre: 'sortie', texte: 'S: +OK 1 102' },
+  { genre: 'entree', texte: 'RETR 1 recruteur@exemple.fr' },
+  { genre: 'sortie', texte: 'S: +OK De: saber@exemple.fr / Message: Bonjour, le serveur SMTP du projet fonctionne.' },
+  { genre: 'entree', texte: 'RETR 9 recruteur@exemple.fr' },
+  { genre: 'sortie', texte: 'S: -ERR ID message inexistant' },
+  { genre: 'entree', texte: 'QUIT' },
+  { genre: 'sortie', texte: 'S: +OK Fermeture connexion' },
+];

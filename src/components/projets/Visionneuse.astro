@@ -1,0 +1,84 @@
+---
+import type { Lang } from '../../lib/path';
+import { t } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+<dialog class="visionneuse" aria-label={t(lang, 'projet.agrandir')}>
+  <form method="dialog" class="flex justify-end">
+    <button class="visionneuse-fermer font-mono text-sm" aria-label={t(lang, 'projet.fermer')}>{t(lang, 'projet.fermer')}</button>
+  </form>
+  <img class="visionneuse-image" alt="" />
+  <p class="visionneuse-legende mt-3 text-sm text-muted"></p>
+</dialog>
+
+<style>
+  .visionneuse {
+    width: min(92vw, 70rem);
+    max-height: 92svh;
+    margin: auto;
+    padding: 1rem 1.25rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-2);
+    color: var(--fg);
+    overflow: auto;
+  }
+  .visionneuse::backdrop {
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+  }
+  .visionneuse[open] {
+    animation: ouvrir 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .visionneuse-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0.75rem;
+    border-radius: 3px;
+    background: #fff;
+  }
+  .visionneuse-fermer {
+    color: var(--muted);
+  }
+  .visionneuse-fermer:hover {
+    color: var(--fg);
+  }
+  @keyframes ouvrir {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .visionneuse[open] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // Ouvre en grand un visuel ; Échap ou « Fermer » referme et rend le focus au déclencheur.
+  const dialogue = document.querySelector<HTMLDialogElement>('dialog.visionneuse');
+  if (dialogue) {
+    const img = dialogue.querySelector<HTMLImageElement>('.visionneuse-image')!;
+    const legende = dialogue.querySelector<HTMLElement>('.visionneuse-legende')!;
+    let declencheur: HTMLElement | null = null;
+    document.querySelectorAll<HTMLElement>('[data-visionneuse]').forEach((b) =>
+      b.addEventListener('click', () => {
+        declencheur = b;
+        img.src = b.dataset.visionneuse!;
+        img.alt = b.dataset.alt ?? '';
+        legende.textContent = b.dataset.legende ?? '';
+        dialogue.showModal();
+      }),
+    );
+    dialogue.addEventListener('close', () => declencheur?.focus());
+    dialogue.addEventListener('click', (e) => {
+      if (e.target === dialogue) dialogue.close();
+    });
+  }
+</script>

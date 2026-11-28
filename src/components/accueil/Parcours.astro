@@ -1,0 +1,204 @@
+---
+import type { Lang } from '../../lib/path';
+import { t } from '../../i18n';
+import { getCv } from '../../data';
+
+interface Props {
+  lang: Lang;
+  ms: string;
+}
+const { lang, ms } = Astro.props;
+const cv = getCv(lang);
+const statut = {
+  termine: t(lang, 'parcours.termine'),
+  'en-cours': t(lang, 'parcours.enCours'),
+  'a-venir': t(lang, 'parcours.aVenir'),
+} as const;
+---
+<section id="parcours" data-saut data-saut-nom={t(lang, 'section.parcours')} data-saut-ms={ms} class="parcours border-t border-line">
+  <div class="parcours-scene">
+    <div class="conteneur pt-24 lg:pt-28">
+      <h2 class="text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.03em]">{t(lang, 'parcours.titre')}</h2>
+      <p class="mt-3 font-mono text-sm text-muted" aria-hidden="true">traceroute saber-abbadi</p>
+    </div>
+
+    <div class="parcours-fenetre">
+      <ol id="parcours-piste" class="piste conteneur">
+        <div class="trace-ligne" aria-hidden="true"><span class="ligne-active"></span></div>
+        {cv.sauts.map((s, i) => (
+          <li class:list={['saut', `saut-${s.statut}`]}>
+            <p class="saut-entete font-mono text-sm tnum" aria-hidden="true">
+              <span class="saut-num">{i + 1}</span>
+              <span class="saut-point"></span>
+              <span class="text-muted">{s.statut === 'a-venir' ? '* * *' : `${s.latence}.${(i * 3) % 10} ms`}</span>
+            </p>
+            <p class="saut-annee tnum">{s.annee}</p>
+            <h3 class="mt-3 text-xl font-medium leading-snug">{s.titre}</h3>
+            <p class="mt-1 text-muted">{s.lieu}</p>
+            <p class="mt-4 max-w-[30ch]">{s.detail}</p>
+            <p class="saut-statut mt-5 text-sm">{statut[s.statut]}</p>
+            {s.statut === 'a-venir' && <p class="mt-6 font-mono text-sm text-accent">{cv.blagues.traceroute}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .piste {
+    position: relative;
+    display: grid;
+    gap: 3.5rem;
+    padding-block: 4rem 7rem;
+    list-style: none;
+  }
+  .trace-ligne {
+    display: none;
+  }
+  .saut {
+    position: relative;
+    padding-left: 2rem;
+    border-left: 1px solid var(--line);
+  }
+  .saut-entete {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .saut-num {
+    min-width: 1.5ch;
+  }
+  .saut-point {
+    position: absolute;
+    left: -5px;
+    top: 0.35rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--fg);
+  }
+  .saut-termine .saut-point {
+    background: var(--fg);
+  }
+  .saut-en-cours .saut-point {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .saut-a-venir .saut-point {
+    border-style: dashed;
+    border-color: var(--muted);
+  }
+  .saut-annee {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+  .saut-a-venir .saut-annee {
+    color: var(--muted);
+  }
+  .saut-statut::before {
+    content: '';
+    display: inline-block;
+    width: 1.25rem;
+    height: 1px;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    background: currentColor;
+  }
+  .saut-en-cours .saut-statut {
+    color: var(--accent);
+  }
+  .saut-termine .saut-statut,
+  .saut-a-venir .saut-statut {
+    color: var(--muted);
+  }
+
+  /* Bureau : piste horizontale, épinglée et entraînée par le défilement (voir le script).
+     Repères verticaux : numéro du saut en haut, ligne et point à 2.75rem, contenu dessous. */
+  @media (min-width: 992px) {
+    .parcours-scene {
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .parcours-fenetre {
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+    .piste {
+      --y-ligne: 2.75rem;
+      display: flex;
+      gap: 0;
+      width: max-content;
+      max-width: none;
+      margin-inline: 0;
+      padding-inline: max(2rem, calc((100vw - 84rem) / 2));
+      padding-block: 0;
+    }
+    .saut {
+      width: min(30rem, 34vw);
+      padding: 0 3rem 0 0;
+      border-left: 0;
+    }
+    .saut-entete {
+      height: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .saut-point {
+      left: 0;
+      top: calc(var(--y-ligne) - 4.5px);
+    }
+    .trace-ligne {
+      display: block;
+      position: absolute;
+      top: var(--y-ligne);
+      left: max(2rem, calc((100vw - 84rem) / 2));
+      right: max(2rem, calc((100vw - 84rem) / 2));
+      height: 1px;
+      background: var(--line);
+    }
+    .ligne-active {
+      position: absolute;
+      inset: -0.5px 0;
+      background: var(--accent);
+      transform-origin: 0 50%;
+      transform: scaleX(var(--progres, 1));
+    }
+  }
+</style>
+
+<script>
+  import { gsap, MQ } from '../../lib/motion/gsap';
+
+  // Bureau : la scène est épinglée, la piste glisse vers la gauche et la ligne se remplit.
+  const scene = document.querySelector<HTMLElement>('.parcours-scene');
+  const piste = document.querySelector<HTMLElement>('#parcours-piste');
+  if (scene && piste) {
+    gsap.matchMedia().add(MQ.desktop, () => {
+      const distance = () => Math.max(0, piste.scrollWidth - innerWidth);
+      const sauts = gsap.utils.toArray<HTMLElement>('.saut', piste);
+      piste.style.setProperty('--progres', '0');
+      gsap.to(piste, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: scene,
+          pin: true,
+          start: 'top top',
+          end: () => `+=${distance() + innerHeight * 0.4}`,
+          scrub: 0.6,
+          snap: { snapTo: 1 / (sauts.length - 1), duration: { min: 0.2, max: 0.5 }, ease: 'power1.inOut' },
+          invalidateOnRefresh: true,
+          onUpdate: (st) => piste.style.setProperty('--progres', st.progress.toFixed(3)),
+        },
+      });
+      return () => piste.style.removeProperty('--progres');
+    });
+  }
+</script>

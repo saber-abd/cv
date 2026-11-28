@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+graphify-out/
+_sources/
+test-results/
+playwright-report/
+.env*
+.superpowers/
+__pycache__/
+docs/

@@ -1,0 +1,39 @@
+---
+import type { Lang } from '../../lib/path';
+import { t } from '../../i18n';
+import { getCv } from '../../data';
+
+interface Props {
+  lang: Lang;
+  ms: string;
+}
+const { lang, ms } = Astro.props;
+const cv = getCv(lang);
+---
+<section id="langues" data-saut data-saut-nom={t(lang, 'section.langues')} data-saut-ms={ms} class="border-t border-line">
+  <div class="conteneur grid gap-x-8 gap-y-12 py-28 md:py-36 lg:grid-cols-12">
+    <h2 class="text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.03em] lg:col-span-4">{t(lang, 'langues.titre')}</h2>
+    <div class="grid gap-12 sm:grid-cols-2 lg:col-span-8">
+      <div>
+        <h3 class="font-medium">{t(lang, 'langues.langues')}</h3>
+        <dl class="mt-5 border-b border-line" data-reveal-group>
+          {cv.langues.map((l) => (
+            <div class="flex items-baseline justify-between gap-4 border-t border-line py-3">
+              <dt class="text-[clamp(1.15rem,1.6vw,1.35rem)]">{l.nom}</dt>
+              <dd class="font-mono text-sm text-muted">{l.niveau}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div>
+        <h3 class="font-medium">{t(lang, 'langues.interets')}</h3>
+        <ul class="mt-5 border-b border-line" data-reveal-group>
+          {cv.interets.map((i) => (
+            <li class="border-t border-line py-3 text-[clamp(1.15rem,1.6vw,1.35rem)]">{i}</li>
+          ))}
+        </ul>
+        <p class="mt-5 text-muted">{cv.blagues.boxe}</p>
+      </div>
+    </div>
+  </div>
+</section>

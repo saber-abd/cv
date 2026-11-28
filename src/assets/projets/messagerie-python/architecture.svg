@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="JetBrains Mono, Consolas, monospace">
+  <rect width="1600" height="1000" fill="#171914"/>
+  <g fill="none" stroke="#ecebe4" stroke-width="2">
+    <rect x="110" y="410" width="290" height="180" rx="6"/>
+    <rect x="640" y="200" width="330" height="190" rx="6"/>
+    <rect x="640" y="610" width="330" height="190" rx="6"/>
+    <rect x="1210" y="410" width="290" height="180" rx="6"/>
+  </g>
+  <g stroke="#c8f560" stroke-width="2.5" fill="none">
+    <path d="M400 460 L640 300"/>
+    <path d="M400 540 L640 700"/>
+  </g>
+  <g stroke="#8b8a80" stroke-width="2" fill="none" stroke-dasharray="4 8">
+    <path d="M970 300 L1210 460"/>
+    <path d="M970 700 L1210 540"/>
+  </g>
+  <g fill="#ecebe4" font-size="34">
+    <text x="255" y="492" text-anchor="middle">client</text>
+    <text x="805" y="285" text-anchor="middle">SMTP</text>
+    <text x="805" y="695" text-anchor="middle">POP3</text>
+    <text x="1355" y="492" text-anchor="middle">boîtes</text>
+  </g>
+  <g fill="#8b8a80" font-size="24">
+    <text x="255" y="540" text-anchor="middle">CLI, Thunderbird</text>
+    <text x="805" y="332" text-anchor="middle">:65434, thread/client</text>
+    <text x="805" y="742" text-anchor="middle">:65433, STAT LIST RETR</text>
+    <text x="1355" y="540" text-anchor="middle">fichiers + verrou</text>
+    <text x="490" y="355" text-anchor="middle">HELO MAIL RCPT DATA</text>
+  </g>
+</svg>

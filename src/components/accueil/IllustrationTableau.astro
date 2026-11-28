@@ -1,0 +1,93 @@
+---
+// Illustration générique d'un tableau de bord de suivi de parc : un réseau de liaisons, des barres, une courbe.
+// Aucune valeur, aucune donnée réelle.
+const noeuds = [
+  [40, 70], [120, 40], [200, 85], [150, 140], [260, 40], [300, 120], [70, 150], [230, 165],
+] as const;
+const liens = [[0, 1], [1, 2], [2, 3], [1, 4], [4, 5], [2, 5], [3, 6], [3, 7], [5, 7], [0, 6]] as const;
+const finDeSupport = new Set([3, 6]);
+const barres = [0.55, 0.8, 0.42, 0.68, 0.9, 0.5, 0.74];
+---
+<svg viewBox="0 0 640 220" class="tableau h-auto w-full" aria-hidden="true">
+  <rect x="0.5" y="0.5" width="639" height="219" rx="6" class="cadre" />
+  <g transform="translate(16 12)">
+    {liens.map(([a, b], i) => (
+      <line
+        x1={noeuds[a][0]} y1={noeuds[a][1]} x2={noeuds[b][0]} y2={noeuds[b][1]}
+        class:list={['lien', (finDeSupport.has(a) || finDeSupport.has(b)) && 'lien-fds']}
+        style={`--i:${i}`}
+      />
+    ))}
+    {noeuds.map(([x, y], i) => (
+      <circle cx={x} cy={y} r="4.5" class:list={['noeud', finDeSupport.has(i) && 'noeud-fds']} />
+    ))}
+  </g>
+  <line x1="352" y1="16" x2="352" y2="204" class="separateur" />
+  <g transform="translate(372 24)">
+    {barres.map((h, i) => (
+      <rect x={i * 34} y={110 - h * 100} width="20" height={h * 100} class="barre" style={`--i:${i}`} />
+    ))}
+    <line x1="0" y1="110.5" x2="234" y2="110.5" class="axe" />
+    <path d="M0 160 C 40 150, 60 172, 100 158 S 170 136, 234 146" class="courbe" pathLength="1" />
+    <line x1="0" y1="180.5" x2="234" y2="180.5" class="axe" />
+  </g>
+</svg>
+
+<style>
+  .cadre {
+    fill: var(--bg-2);
+    stroke: var(--line);
+  }
+  .lien {
+    stroke: var(--fg);
+    stroke-width: 1;
+    opacity: 0.55;
+  }
+  .lien-fds {
+    stroke-dasharray: 3 4;
+    opacity: 0.35;
+  }
+  .noeud {
+    fill: var(--fg);
+  }
+  .noeud-fds {
+    fill: var(--bg-2);
+    stroke: var(--muted);
+  }
+  .separateur,
+  .axe {
+    stroke: var(--line);
+  }
+  .barre {
+    fill: var(--fg);
+    opacity: 0.75;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .barre:nth-child(5) {
+    fill: var(--accent);
+    opacity: 1;
+  }
+  .courbe {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .tableau .barre {
+      transform: scaleY(0);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 70ms);
+    }
+    :global(.js) .tableau .courbe {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1.4s ease-out 0.4s;
+    }
+    :global(.js .is-revealed) .tableau .barre {
+      transform: scaleY(1);
+    }
+    :global(.js .is-revealed) .tableau .courbe {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

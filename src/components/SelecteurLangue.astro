@@ -1,0 +1,28 @@
+---
+import { alternatePaths, LANGS, type Lang, type RouteKey } from '../lib/path';
+import { t } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  slug?: string;
+}
+const { lang, route, slug } = Astro.props;
+const liens = alternatePaths(route, slug);
+const noms: Record<Lang, string> = { fr: 'Français', en: 'English', it: 'Italiano' };
+---
+<nav aria-label={t(lang, 'langue.label')} class="flex items-center gap-1 font-mono text-[0.8125rem]">
+  {LANGS.map((l) => (
+    <a
+      href={liens[l]}
+      hreflang={l}
+      lang={l}
+      title={noms[l]}
+      aria-current={l === lang ? 'true' : undefined}
+      class:list={[
+        'rounded-sm px-1.5 py-1 no-underline transition-colors',
+        l === lang ? 'text-fg' : 'text-muted hover:text-fg',
+      ]}
+    >{l.toUpperCase()}</a>
+  ))}
+</nav>

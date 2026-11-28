@@ -1,0 +1,70 @@
+---
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+import Entete from '../components/Entete.astro';
+import PiedDePage from '../components/PiedDePage.astro';
+import PaletteCommandes from '../components/PaletteCommandes.astro';
+import { alternatePaths, localizedPath, withBase, type Lang, type RouteKey } from '../lib/path';
+import { t } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  slug?: string;
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { lang, route, slug, title, description, noindex = false } = Astro.props;
+const titre = title ? `${title} | Saber ABBADI` : t(lang, 'meta.titre');
+const desc = description ?? t(lang, 'meta.description');
+const alternates = alternatePaths(route, slug);
+const canonique = new URL(localizedPath(lang, route, slug), Astro.site).href;
+const ogLocale = { fr: 'fr_FR', en: 'en_GB', it: 'it_IT' }[lang];
+---
+<!doctype html>
+<html lang={lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titre}</title>
+    <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonique} />
+    {Object.entries(alternates).map(([l, href]) => (
+      <link rel="alternate" hreflang={l} href={new URL(href, Astro.site).href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL(alternates.fr, Astro.site).href} />
+    <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#0e0f0c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonique} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={new URL(withBase(`og/${lang}.png`), Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          if (localStorage.getItem('cv-theme') === 'light') d.setAttribute('data-theme', 'light');
+        } catch (e) {}
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">{t(lang, 'nav.evitement')}</a>
+    <Entete lang={lang} route={route} slug={slug} />
+    <main id="contenu" class="overflow-x-clip">
+      <slot />
+    </main>
+    <PiedDePage lang={lang} />
+    <PaletteCommandes lang={lang} route={route} slug={slug} />
+  </body>
+</html>

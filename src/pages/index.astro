@@ -1,0 +1,25 @@
+---
+// Racine /cv/ : redirige vers la langue du navigateur (repli FR).
+import { localizedPath } from '../lib/path';
+const fr = localizedPath('fr', 'home');
+const en = localizedPath('en', 'home');
+const it = localizedPath('it', 'home');
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Saber ABBADI</title>
+    <meta name="robots" content="noindex" />
+    <script is:inline define:vars={{ fr, en, it }}>
+      const langs = (navigator.languages || [navigator.language || 'fr']).map((l) => l.slice(0, 2).toLowerCase());
+      const cible = langs.find((l) => l === 'fr' || l === 'en' || l === 'it') || 'fr';
+      location.replace({ fr, en, it }[cible]);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${fr}`} /></noscript>
+  </head>
+  <body>
+    <p><a href={fr}>Français</a> · <a href={en}>English</a> · <a href={it}>Italiano</a></p>
+  </body>
+</html>

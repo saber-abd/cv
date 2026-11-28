@@ -1,0 +1,102 @@
+---
+import type { Lang } from '../../lib/path';
+import { t } from '../../i18n';
+import { EMAIL_INVERSE, LINKEDIN, pdfPour } from '../../data/contact';
+
+interface Props {
+  lang: Lang;
+  ms: string;
+}
+const { lang, ms } = Astro.props;
+---
+<section id="contact" data-saut data-saut-nom={t(lang, 'section.contact')} data-saut-ms={ms} class="border-t border-line">
+  <div class="conteneur py-28 md:py-44">
+    <h2 class="contact-titre max-w-[12ch] text-[clamp(3rem,9vw,8.5rem)] font-semibold leading-[0.9] tracking-[-0.05em]">{t(lang, 'contact.titre')}</h2>
+    <p class="mt-10 max-w-[46ch] font-serif text-[clamp(1.3rem,2vw,1.7rem)] leading-snug">{t(lang, 'contact.texte')}</p>
+
+    <div class="mt-14 flex flex-wrap items-center gap-3">
+      <div class="email-bloc flex flex-wrap items-center gap-3" data-u={EMAIL_INVERSE.utilisateur} data-d={EMAIL_INVERSE.domaine} data-copier={t(lang, 'contact.copier')} data-copie={t(lang, 'contact.copie')}>
+        <button type="button" class="bouton bouton-plein email-afficher" data-aimant>{t(lang, 'contact.afficher')}</button>
+      </div>
+      <a href={LINKEDIN} class="bouton" rel="noopener" data-aimant>{t(lang, 'contact.linkedin')}</a>
+      <a href={pdfPour(lang)} class="bouton lien-cv" download data-aimant>{t(lang, 'contact.cv')}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.35rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 1rem;
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .bouton:hover {
+    border-color: var(--fg);
+  }
+  .bouton-plein {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 500;
+  }
+  .bouton-plein:hover {
+    border-color: var(--accent);
+    filter: brightness(1.06);
+  }
+  :global(.email-adresse) {
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--accent);
+  }
+</style>
+
+<script>
+  // E-mail : recollé au clic à partir des deux moitiés inversées, puis bouton « Copier ».
+  const bloc = document.querySelector<HTMLElement>('.email-bloc');
+  bloc?.querySelector('.email-afficher')?.addEventListener('click', () => {
+    const inverser = (s: string) => [...s].reverse().join('');
+    const adresse = `${inverser(bloc.dataset.u!)}@${inverser(bloc.dataset.d!)}`;
+    const lien = document.createElement('a');
+    lien.className = 'email-adresse';
+    lien.href = `mailto:${adresse}`;
+    lien.textContent = adresse;
+    const copier = document.createElement('button');
+    copier.type = 'button';
+    copier.className = 'bouton';
+    copier.textContent = bloc.dataset.copier!;
+    copier.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(adresse);
+        copier.textContent = bloc.dataset.copie!;
+        setTimeout(() => (copier.textContent = bloc.dataset.copier!), 1800);
+      } catch {}
+    });
+    bloc.replaceChildren(lien, copier);
+    lien.focus();
+  });
+
+  // Boutons légèrement attirés par le pointeur (souris seulement, pas en mouvement réduit).
+  if (window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-aimant]').forEach((b) => {
+      b.style.transition += ', transform 0.35s cubic-bezier(.2,.7,.2,1)';
+      b.addEventListener('pointermove', (e) => {
+        const r = b.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) * 0.18;
+        const y = (e.clientY - r.top - r.height / 2) * 0.28;
+        b.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      b.addEventListener('pointerleave', () => (b.style.transform = ''));
+    });
+  }
+</script>

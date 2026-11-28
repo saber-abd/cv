@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="JetBrains Mono, Consolas, monospace">
+  <rect width="1600" height="1000" fill="#171914"/>
+  <g fill="none" stroke="#ecebe4" stroke-width="2">
+    <rect x="120" y="400" width="300" height="180" rx="6"/>
+    <rect x="650" y="190" width="320" height="180" rx="6"/>
+    <rect x="650" y="610" width="320" height="180" rx="6"/>
+    <rect x="1200" y="610" width="280" height="180" rx="6"/>
+    <rect x="1200" y="190" width="280" height="180" rx="6" stroke-dasharray="8 8"/>
+  </g>
+  <g stroke="#c8f560" stroke-width="2.5" fill="none">
+    <path d="M420 450 L650 300"/>
+    <path d="M420 530 L650 680"/>
+    <path d="M970 700 L1200 700"/>
+    <path d="M810 370 L810 610" stroke-dasharray="10 8"/>
+  </g>
+  <g stroke="#8b8a80" stroke-width="2" stroke-dasharray="4 8" fill="none">
+    <path d="M970 640 L1200 340"/>
+    <path d="M1340 190 L1340 110 L270 110 L270 400"/>
+  </g>
+  <g fill="#ecebe4" font-size="34">
+    <text x="270" y="482" text-anchor="middle">client</text>
+    <text x="810" y="272" text-anchor="middle">auth</text>
+    <text x="810" y="692" text-anchor="middle">tickets</text>
+    <text x="1340" y="692" text-anchor="middle">PostgreSQL</text>
+    <text x="1340" y="272" text-anchor="middle">supervision</text>
+  </g>
+  <g fill="#8b8a80" font-size="24">
+    <text x="270" y="530" text-anchor="middle">console Java</text>
+    <text x="810" y="320" text-anchor="middle">jetons, rôles</text>
+    <text x="810" y="740" text-anchor="middle">cycle de vie</text>
+    <text x="1340" y="740" text-anchor="middle">FOR UPDATE</text>
+    <text x="1340" y="320" text-anchor="middle">UDP :5000</text>
+    <text x="500" y="350" text-anchor="middle">RMI</text>
+    <text x="500" y="650" text-anchor="middle">RMI</text>
+    <text x="1085" y="680" text-anchor="middle">JDBC</text>
+    <text x="840" y="500">vérifie le jeton</text>
+    <text x="1110" y="520">événements</text>
+    <text x="805" y="95" text-anchor="middle">diffusion aux agents</text>
+  </g>
+</svg>

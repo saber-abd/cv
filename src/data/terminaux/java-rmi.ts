@@ -1,0 +1,31 @@
+import type { LigneTerminal } from './types';
+
+// Session agent réelle (V4, base PostgreSQL jetable), raccourcie : menus répétés retirés,
+// nom interne de l'application et identifiants UUID retirés.
+export const javaRmi: LigneTerminal[] = [
+  { genre: 'note', texte: '# client console, connecté en tant qu’agent' },
+  { genre: 'sortie', texte: '[CLIENT] Serveur d’authentification : OK' },
+  { genre: 'sortie', texte: '[CLIENT] Service de tickets : OK' },
+  { genre: 'sortie', texte: 'Compte AGENT créé, connexion automatique.' },
+  { genre: 'entree', texte: '8', pause: 300 },
+  { genre: 'sortie', texte: '[INFO] Supervision UDP activée.' },
+  { genre: 'serveur', texte: '>>> [SUPERVISION] CRÉATION : nouveau ticket #1 signalé par l’utilisateur.' },
+  { genre: 'serveur', texte: '>>> [SUPERVISION] CRÉATION : nouveau ticket #2 signalé par l’utilisateur.' },
+  { genre: 'entree', texte: '1', pause: 300 },
+  { genre: 'sortie', texte: '--- Incidents en attente ---' },
+  { genre: 'sortie', texte: '[#1] Pas de Wi-Fi en salle 204 | Réseau     | OPEN' },
+  { genre: 'sortie', texte: '[#2] Imprimante bloquée         | Impression | OPEN' },
+  { genre: 'entree', texte: '1' },
+  { genre: 'serveur', texte: '>>> [SUPERVISION] PRISE EN CHARGE : le ticket #1 est assigné.' },
+  { genre: 'sortie', texte: '[SUCCÈS] Vous avez pris en charge l’incident #1' },
+  { genre: 'entree', texte: '4', pause: 300 },
+  { genre: 'entree', texte: '1' },
+  { genre: 'entree', texte: 'Bail DHCP renouvelé, poste reconnecté' },
+  { genre: 'serveur', texte: '>>> [SUPERVISION] RÉSOLUTION : le ticket #1 est clos (RESOLVED).' },
+  { genre: 'sortie', texte: '[SUCCÈS] Ticket #1 marqué comme RESOLVED.' },
+  { genre: 'entree', texte: '6', pause: 300 },
+  { genre: 'sortie', texte: 'Total des tickets         : 2' },
+  { genre: 'sortie', texte: 'Tickets résolus           : 1' },
+  { genre: 'sortie', texte: 'Temps moyen de résolution : 3,4 secondes' },
+  { genre: 'sortie', texte: 'Taux de pression          : 1,00 ticket/agent/jour' },
+];

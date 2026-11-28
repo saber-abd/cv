@@ -1,0 +1,71 @@
+---
+import Liaison from './Liaison.astro';
+import type { Lang } from '../../lib/path';
+import { t } from '../../i18n';
+import { getCv } from '../../data';
+
+interface Props {
+  lang: Lang;
+  ms: string;
+}
+const { lang, ms } = Astro.props;
+const cv = getCv(lang);
+---
+<section id="liaison" data-saut data-saut-nom={t(lang, 'section.heros')} data-saut-ms={ms} class="heros relative flex min-h-[100svh] flex-col pt-20 pb-16 md:pt-24">
+  <p class="poignee conteneur font-mono text-xs text-muted" aria-hidden="true">
+    <span>SYN</span><span> → SYN-ACK</span><span> → ACK</span><span class="text-accent">  {t(lang, 'heros.poignee')}</span>
+  </p>
+  <div class="conteneur mt-6 md:mt-4">
+    <Liaison lang={lang} />
+  </div>
+  <div class="conteneur mt-auto grid items-end gap-x-8 gap-y-8 pt-10 md:grid-cols-12">
+    <h1 class="nom md:col-span-8">
+      <span class="block">Saber</span>
+      <span class="block">ABBADI</span>
+    </h1>
+    <div class="space-y-4 md:col-span-4 md:pb-3">
+      <p class="text-lg leading-snug text-fg">{cv.titre}</p>
+      <p class="text-muted">{cv.dispo}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .nom {
+    font-size: clamp(4.25rem, 14.5vw, 13rem);
+    font-weight: 620;
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+    margin-left: -0.04em;
+  }
+  .poignee span {
+    white-space: pre;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .poignee span {
+      opacity: 0;
+      animation: poignee 0.01s linear forwards;
+    }
+    :global(.js) .poignee span:nth-child(1) { animation-delay: 0.1s; }
+    :global(.js) .poignee span:nth-child(2) { animation-delay: 0.35s; }
+    :global(.js) .poignee span:nth-child(3) { animation-delay: 0.6s; }
+    :global(.js) .poignee span:nth-child(4) { animation-delay: 0.85s; }
+  }
+  @keyframes poignee {
+    to { opacity: 1; }
+  }
+</style>
+
+<script>
+  import { gsap, SplitText, MQ } from '../../lib/motion/gsap';
+
+  // Le nom monte ligne par ligne, juste après la poignée de main.
+  const nom = document.querySelector('.heros .nom');
+  if (nom) {
+    gsap.matchMedia().add(MQ.motion, () => {
+      const split = SplitText.create(nom, { type: 'lines', mask: 'lines', aria: 'none' });
+      gsap.from(split.lines, { yPercent: 105, duration: 1.2, ease: 'power4.out', stagger: 0.1, delay: 0.5 });
+      return () => split.revert();
+    });
+  }
+</script>

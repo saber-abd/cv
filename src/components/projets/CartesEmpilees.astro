@@ -1,0 +1,75 @@
+---
+import CarteProjet from './CarteProjet.astro';
+import CurseurOuvrir from './CurseurOuvrir.astro';
+import { getProjets } from '../../lib/projets';
+import { localizedPath, type Lang } from '../../lib/path';
+import { t } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  ms: string;
+}
+const { lang, ms } = Astro.props;
+const projets = await getProjets(lang);
+---
+<section id="projets" data-saut data-saut-nom={t(lang, 'section.projets')} data-saut-ms={ms} class="border-t border-line">
+  <div class="conteneur py-28 md:py-40">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div>
+        <h2 class="text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.03em]">{t(lang, 'projets.titre')}</h2>
+        <p class="mt-4 max-w-[52ch] text-muted">{t(lang, 'projets.intro')}</p>
+      </div>
+      <a href={localizedPath(lang, 'projects')} class="lien-souligne shrink-0">{t(lang, 'projets.voirTous')}</a>
+    </div>
+
+    <ol class="pile mt-16 md:mt-24">
+      {projets.map((p, i) => (
+        <li class="pile-item" style={`--i:${i}`}>
+          <CarteProjet lang={lang} projet={p} />
+        </li>
+      ))}
+    </ol>
+  </div>
+  <CurseurOuvrir lang={lang} />
+</section>
+
+<style>
+  .pile {
+    list-style: none;
+    display: grid;
+    gap: 4rem;
+  }
+  .pile-item {
+    background: var(--bg);
+  }
+  /* Bureau : les cartes se collent les unes sur les autres en montant. */
+  @media (min-width: 992px) {
+    .pile {
+      gap: 6vh;
+    }
+    .pile-item {
+      position: sticky;
+      top: calc(6rem + var(--i) * 1.1rem);
+      padding-block: 2rem;
+      border-top: 1px solid var(--line);
+      transform-origin: 50% 0;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, MQ } from '../../lib/motion/gsap';
+
+  // Quand une carte arrive par-dessus la précédente, celle-ci recule légèrement.
+  gsap.matchMedia().add(MQ.desktop, () => {
+    const items = gsap.utils.toArray<HTMLElement>('.pile-item');
+    items.slice(0, -1).forEach((item, i) => {
+      gsap.to(item, {
+        scale: 0.94,
+        opacity: 0.35,
+        ease: 'none',
+        scrollTrigger: { trigger: items[i + 1], start: 'top 85%', end: 'top 25%', scrub: true },
+      });
+    });
+  });
+</script>

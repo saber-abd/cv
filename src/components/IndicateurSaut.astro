@@ -1,0 +1,99 @@
+---
+import type { Lang } from '../lib/path';
+import { t } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+<div class="barre-progression" aria-hidden="true"><span></span></div>
+<p class="indicateur-saut tnum" aria-hidden="true" data-mot={t(lang, 'saut.mot')}>
+  <span class="is-num">{t(lang, 'saut.mot')} 01/08</span><span class="is-nom"></span><span class="is-ms"></span>
+</p>
+
+<style>
+  .barre-progression {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 2px;
+    pointer-events: none;
+  }
+  .barre-progression span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--p, 0));
+  }
+  .indicateur-saut {
+    display: none;
+    position: fixed;
+    left: max(1rem, calc((100vw - 84rem) / 2));
+    bottom: 1rem;
+    z-index: 40;
+    gap: 1.25rem;
+    padding: 0.35rem 0.6rem;
+    margin-left: -0.6rem;
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--bg) 88%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: pre;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .indicateur-saut[data-visible='true'] {
+    opacity: 1;
+  }
+  .is-nom {
+    color: var(--fg);
+    min-width: 10ch;
+  }
+  @media (min-width: 768px) {
+    .indicateur-saut {
+      display: flex;
+      left: max(2rem, calc((100vw - 84rem) / 2));
+      bottom: 1.25rem;
+    }
+  }
+</style>
+
+<script>
+  // Indicateur façon traceroute : saut courant, nom de la section, latence. Barre de progression en haut.
+  const ind = document.querySelector<HTMLElement>('.indicateur-saut');
+  const barre = document.querySelector<HTMLElement>('.barre-progression');
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-saut]'));
+  if (ind && sections.length) {
+    const mot = ind.dataset.mot ?? '';
+    const total = String(sections.length).padStart(2, '0');
+    const num = ind.querySelector('.is-num')!;
+    const nom = ind.querySelector('.is-nom')!;
+    const ms = ind.querySelector('.is-ms')!;
+    const afficher = (s: HTMLElement) => {
+      const i = sections.indexOf(s) + 1;
+      num.textContent = `${mot} ${String(i).padStart(2, '0')}/${total}`;
+      nom.textContent = s.dataset.sautNom ?? '';
+      ms.textContent = `${s.dataset.sautMs ?? '0.0'} ms`;
+      // Masqué dans le héros, où il chevaucherait le nom.
+      ind.dataset.visible = String(i > 1);
+    };
+    afficher(sections[0]);
+    const io = new IntersectionObserver(
+      (entrees) => entrees.forEach((e) => e.isIntersecting && afficher(e.target as HTMLElement)),
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+  if (barre) {
+    const maj = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      barre.style.setProperty('--p', String(max > 0 ? scrollY / max : 0));
+    };
+    maj();
+    addEventListener('scroll', maj, { passive: true });
+  }
+</script>

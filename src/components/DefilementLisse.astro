@@ -1,0 +1,42 @@
+---
+// Défilement lissé Lenis. La boucle s'arrête quand rien ne bouge. Désactivé en mouvement réduit.
+---
+<script>
+  import Lenis from 'lenis';
+
+  if (!window.lenis && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), anchors: true });
+    window.lenis = lenis;
+    window.dispatchEvent(new Event('lenis:ready'));
+    let id = 0;
+    const boucle = (temps: number) => {
+      lenis.raf(temps);
+      id = lenis.isScrolling ? requestAnimationFrame(boucle) : 0;
+    };
+    const reveiller = () => {
+      if (!id) id = requestAnimationFrame(boucle);
+    };
+    lenis.on('virtual-scroll', reveiller);
+    const scrollTo = lenis.scrollTo.bind(lenis);
+    lenis.scrollTo = (...args: Parameters<typeof scrollTo>) => {
+      scrollTo(...args);
+      reveiller();
+    };
+  }
+</script>
+
+<style is:global>
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,140 @@
+---
+import type { Lang } from '../lib/path';
+import type { LigneTerminal } from '../data/terminaux/types';
+import { t } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  titre: string;
+  lignes: LigneTerminal[];
+  legende?: string;
+  invite?: string;
+}
+const { lang, titre, lignes, legende, invite = '$ ' } = Astro.props;
+---
+<figure class="terminal-cadre">
+  <div class="terminal" data-etat="fixe" style={`--invite: ${JSON.stringify(invite)}`}>
+    <div class="terminal-barre">
+      <span class="font-mono text-xs text-muted">{titre}</span>
+      <button type="button" class="terminal-rejouer font-mono text-xs">{t(lang, 'terminal.rejouer')}</button>
+    </div>
+    <pre class="terminal-corps" tabindex="0"><code>{lignes.map((l) => (
+      <span class:list={['tl', `tl-${l.genre}`]} data-pause={l.pause}>{l.texte}</span>
+    ))}</code></pre>
+  </div>
+  {legende && <figcaption class="mt-3 text-sm text-muted">{legende}</figcaption>}
+</figure>
+
+<style>
+  .terminal {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-2);
+    overflow: hidden;
+  }
+  .terminal-barre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .terminal-rejouer {
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .terminal-rejouer:hover {
+    color: var(--fg);
+  }
+  .terminal-corps {
+    font-variant-ligatures: none;
+    margin: 0;
+    padding: 1rem 1.1rem 1.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    min-height: 100%;
+  }
+  .tl {
+    display: block;
+    white-space: pre;
+  }
+  .tl-entree::before {
+    content: var(--invite, '$ ');
+    color: var(--accent);
+  }
+  .tl-sortie {
+    color: var(--muted);
+  }
+  .tl-serveur {
+    color: var(--fg);
+    opacity: 0.7;
+  }
+  .tl-note {
+    color: var(--accent);
+  }
+  /* Pendant la frappe, les lignes pas encore atteintes gardent leur place mais sont invisibles. */
+  .terminal[data-etat='frappe'] .tl:not(.vue) {
+    visibility: hidden;
+  }
+  .tl.curseur::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 1px;
+    vertical-align: -0.15em;
+    background: var(--accent);
+  }
+</style>
+
+<script>
+  // Rejoue la session à l'entrée dans l'écran : commandes tapées caractère par caractère, sorties d'un bloc.
+  // Le texte complet reste dans le HTML (lisible sans JS et par les lecteurs d'écran).
+  const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  async function jouer(term: HTMLElement) {
+    const jeton = Symbol();
+    (term as any)._jeton = jeton;
+    const lignes = Array.from(term.querySelectorAll<HTMLElement>('.tl'));
+    lignes.forEach((l) => {
+      l.dataset.texte ??= l.textContent ?? '';
+      l.classList.remove('vue', 'curseur');
+      l.textContent = l.dataset.texte!;
+    });
+    term.dataset.etat = 'frappe';
+    for (const l of lignes) {
+      if ((term as any)._jeton !== jeton) return;
+      await attendre(Number(l.dataset.pause ?? 0) + (l.classList.contains('tl-entree') ? 250 : 90));
+      l.classList.add('vue');
+      if (l.classList.contains('tl-entree')) {
+        const complet = l.dataset.texte!;
+        l.classList.add('curseur');
+        for (let i = 1; i <= complet.length; i++) {
+          if ((term as any)._jeton !== jeton) return;
+          l.textContent = complet.slice(0, i);
+          await attendre(18 + Math.random() * 30);
+        }
+        l.classList.remove('curseur');
+      }
+    }
+    term.dataset.etat = 'fini';
+  }
+
+  document.querySelectorAll<HTMLElement>('.terminal').forEach((term) => {
+    term.querySelector('.terminal-rejouer')?.addEventListener('click', () => jouer(term));
+    if (reduit || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        jouer(term);
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(term);
+  });
+</script>

@@ -1,0 +1,35 @@
+---
+import type { Lang } from '../../lib/path';
+import { t } from '../../i18n';
+import { getCv } from '../../data';
+
+interface Props {
+  lang: Lang;
+  ms: string;
+}
+const { lang, ms } = Astro.props;
+const { competences } = getCv(lang);
+---
+<section id="competences" data-saut data-saut-nom={t(lang, 'section.competences')} data-saut-ms={ms} class="border-t border-line">
+  <div class="conteneur grid gap-x-8 gap-y-12 py-28 md:py-40 lg:grid-cols-12">
+    <h2 class="text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.03em] lg:col-span-4">{t(lang, 'competences.titre')}</h2>
+    <div class="grid gap-12 sm:grid-cols-2 lg:col-span-8">
+      <div>
+        <h3 class="font-medium">{t(lang, 'competences.pratique')}</h3>
+        <ul class="mt-5 border-b border-line" data-reveal-group>
+          {competences.pratique.map((c) => (
+            <li class="border-t border-line py-3 text-[clamp(1.15rem,1.6vw,1.35rem)]">{c}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-medium text-muted">{t(lang, 'competences.notions')}</h3>
+        <ul class="mt-5 border-b border-line text-muted" data-reveal-group>
+          {competences.notions.map((c) => (
+            <li class="border-t border-line py-3">{c}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

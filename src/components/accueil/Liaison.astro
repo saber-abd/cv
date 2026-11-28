@@ -1,0 +1,193 @@
+---
+import type { Lang } from '../../lib/path';
+import { t } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+// Géométrie de la scène (viewBox 1200 x 360) : deux pylônes, le faisceau, sa zone de Fresnel, une colline.
+const A = { x: 108, y: 84 };
+const B = { x: 1092, y: 84 };
+const cx = (A.x + B.x) / 2;
+const rx = (B.x - A.x) / 2;
+
+// Treillis d'un pylône : deux montants qui se rejoignent en haut, entretoises en zigzag.
+function pylone(xBase: number, sens: 1 | -1) {
+  const bas = 344;
+  const haut = 70;
+  const g0 = xBase - 34;
+  const d0 = xBase + 34;
+  const g1 = xBase - 8;
+  const d1 = xBase + 8;
+  const etages = 7;
+  let zig = '';
+  for (let i = 0; i <= etages; i++) {
+    const t0 = i / etages;
+    const y = bas - (bas - haut) * t0;
+    const xg = g0 + (g1 - g0) * t0;
+    const xd = d0 + (d1 - d0) * t0;
+    zig += i % 2 === 0 ? `M${xg} ${y} L${xd} ${y} ` : `M${xd} ${y} L${xg} ${y} `;
+    if (i < etages) {
+      const t1 = (i + 1) / etages;
+      const y1 = bas - (bas - haut) * t1;
+      const xg1 = g0 + (g1 - g0) * t1;
+      const xd1 = d0 + (d1 - d0) * t1;
+      zig += i % 2 === 0 ? `M${xg} ${y} L${xd1} ${y1} ` : `M${xd} ${y} L${xg1} ${y1} `;
+    }
+  }
+  const montants = `M${g0} ${bas} L${g1} ${haut} M${d0} ${bas} L${d1} ${haut}`;
+  // Antenne parabolique tournée vers l'autre pylône.
+  const ax = xBase + sens * 10;
+  const antenne = `M${ax} ${A.y - 16} Q${ax + sens * 16} ${A.y} ${ax} ${A.y + 16} Z`;
+  return { montants, zig, antenne };
+}
+const pg = pylone(A.x - 10, 1);
+const pd = pylone(B.x + 10, -1);
+---
+<figure class="liaison" aria-label={t(lang, 'heros.illustration')} role="img">
+  <svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid meet" class="h-auto w-full overflow-visible">
+    <path class="trace sol" pathLength="1" d="M0 344 H1200" />
+    <path class="trace colline" pathLength="1" d="M150 344 C 330 344, 420 236, 600 230 S 880 344, 1050 344" />
+    {[pg, pd].map((p) => (
+      <g class="pylone">
+        <path class="trace" pathLength="1" d={p.montants} />
+        <path class="trace fin" pathLength="1" d={p.zig} />
+        <path class="antenne" d={p.antenne} />
+      </g>
+    ))}
+    <ellipse class="fresnel" cx={cx} cy={A.y} rx={rx} ry="46" />
+    <path class="trace faisceau" pathLength="1" d={`M${A.x} ${A.y} H${B.x}`} />
+    <path class="onde" d={`M${A.x} ${A.y} H${B.x}`} data-ax={A.x} data-bx={B.x} data-y={A.y} />
+    <text class="etiquette" x={A.x - 10} y="30" text-anchor="middle">{t(lang, 'heros.pointA')}</text>
+    <text class="etiquette" x={B.x + 10} y="30" text-anchor="middle">{t(lang, 'heros.pointB')}</text>
+  </svg>
+</figure>
+
+<style>
+  .liaison svg {
+    color: var(--fg);
+    max-height: min(38svh, 360px);
+    margin-inline: auto;
+  }
+  .trace {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.85;
+  }
+  .trace.fin {
+    stroke-width: 0.8;
+    opacity: 0.45;
+  }
+  .sol,
+  .colline {
+    opacity: 0.35;
+  }
+  .faisceau {
+    stroke: var(--accent);
+    stroke-width: 1;
+    stroke-dasharray: 0.004 0.006;
+    opacity: 0.9;
+  }
+  .antenne {
+    fill: var(--fg);
+  }
+  .fresnel {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 6;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.7;
+  }
+  .onde {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+  .etiquette {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    fill: var(--muted);
+  }
+  /* Dessin à l'arrivée : seulement avec JS et sans mouvement réduit. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .liaison .trace:not(.faisceau) {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: dessin 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+    :global(.js) .liaison .pylone .trace {
+      animation-delay: 0.15s;
+    }
+    :global(.js) .liaison .antenne,
+    :global(.js) .liaison .fresnel,
+    :global(.js) .liaison .onde,
+    :global(.js) .liaison .etiquette,
+    :global(.js) .liaison .faisceau {
+      opacity: 0;
+      animation: apparition 0.8s ease-out 1.3s forwards;
+    }
+    :global(.js) .liaison .onde {
+      animation-delay: 1.7s;
+    }
+  }
+  @keyframes dessin {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes apparition {
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  // Onde portée par le faisceau : son amplitude suit (un peu) la hauteur du pointeur.
+  // Arrêtée hors écran, figée en mouvement réduit.
+  const onde = document.querySelector<SVGPathElement>('.liaison .onde');
+  if (onde) {
+    const ax = Number(onde.dataset.ax);
+    const bx = Number(onde.dataset.bx);
+    const y0 = Number(onde.dataset.y);
+    const points = 140;
+    let cible = 0.5;
+    let ampl = 0.5;
+    const dessiner = (temps: number) => {
+      ampl += (cible - ampl) * 0.05;
+      const A = 10 + 26 * ampl;
+      let d = '';
+      for (let i = 0; i <= points; i++) {
+        const u = i / points;
+        const x = ax + (bx - ax) * u;
+        const enveloppe = Math.sin(Math.PI * u);
+        const y = y0 + A * enveloppe * Math.sin(u * 38 - temps / 260);
+        d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      onde.setAttribute('d', d);
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dessiner(0);
+    } else {
+      let id = 0;
+      const boucle = (t: number) => {
+        dessiner(t);
+        id = requestAnimationFrame(boucle);
+      };
+      addEventListener('pointermove', (e) => (cible = 1 - e.clientY / innerHeight), { passive: true });
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !id) id = requestAnimationFrame(boucle);
+        if (!e.isIntersecting && id) {
+          cancelAnimationFrame(id);
+          id = 0;
+        }
+      }).observe(onde.closest('svg')!);
+    }
+  }
+</script>

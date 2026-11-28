@@ -1,0 +1,70 @@
+---
+import SelecteurLangue from './SelecteurLangue.astro';
+import BasculeTheme from './BasculeTheme.astro';
+import { localizedPath, type Lang, type RouteKey } from '../lib/path';
+import { t } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  slug?: string;
+}
+const { lang, route, slug } = Astro.props;
+const accueil = localizedPath(lang, 'home');
+---
+<header class="entete fixed inset-x-0 top-0 z-50">
+  <div class="conteneur flex h-16 items-center justify-between gap-4">
+    <a href={accueil} class="flex items-center gap-2.5 font-medium tracking-tight no-underline" aria-label={`Saber ABBADI, ${t(lang, 'nav.accueil')}`}>
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" class="text-accent">
+        <path d="M4 20 7.5 6M11 20 7.5 6M5.2 14.5h4.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <path d="M11.5 5.5c2.2 0 4 1.8 4 4M11.5 2c4.1 0 7.5 3.4 7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+      <span>saber abbadi</span>
+    </a>
+    <div class="flex items-center gap-1 sm:gap-3">
+      <nav aria-label={t(lang, 'nav.menu')} class="hidden items-center gap-5 text-[0.9375rem] sm:flex">
+        <a class="lien-souligne" href={localizedPath(lang, 'projects')}>{t(lang, 'nav.projets')}</a>
+        <a class="lien-souligne" href={`${accueil}#contact`}>{t(lang, 'nav.contact')}</a>
+      </nav>
+      <SelecteurLangue lang={lang} route={route} slug={slug} />
+      <button type="button" class="ouvrir-palette inline-flex items-center gap-1 rounded-[4px] border border-line px-2 py-1 font-mono text-xs text-muted transition-colors hover:text-fg" title={t(lang, 'palette.ouvrir')} aria-keyshortcuts="Control+K">
+        <span class="md:hidden">{t(lang, 'nav.menu')}</span>
+        <span class="hidden md:inline"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
+        <span class="sr-only">{t(lang, 'palette.ouvrir')}</span>
+      </button>
+      <BasculeTheme lang={lang} />
+      <slot />
+    </div>
+  </div>
+</header>
+
+<style>
+  .entete {
+    background: color-mix(in oklab, var(--bg) 92%, transparent);
+    border-bottom: 1px solid transparent;
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s;
+  }
+  .entete[data-defile='true'] {
+    border-bottom-color: var(--line);
+  }
+  .entete[data-cache='true'] {
+    transform: translateY(-100%);
+  }
+</style>
+
+<script>
+  // L'en-tête se cache en descendant et revient en remontant.
+  const entete = document.querySelector<HTMLElement>('.entete');
+  let dernier = scrollY;
+  addEventListener(
+    'scroll',
+    () => {
+      if (!entete) return;
+      const y = scrollY;
+      entete.dataset.defile = String(y > 8);
+      entete.dataset.cache = String(y > 240 && y > dernier && !entete.contains(document.activeElement));
+      dernier = y;
+    },
+    { passive: true },
+  );
+</script>
