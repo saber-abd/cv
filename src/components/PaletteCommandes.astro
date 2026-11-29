@@ -35,7 +35,7 @@ const items: Item[] = [
 ];
 const listeProjets = projets.map((p) => ({ slug: p.slug, titre: p.data.titre }));
 ---
-<dialog class="palette" aria-label={t(lang, 'palette.ouvrir')} data-lang={lang} data-projets={JSON.stringify(listeProjets)} data-pdf={pdfPour(lang)}>
+<dialog class="palette" data-lenis-prevent aria-label={t(lang, 'palette.ouvrir')} data-lang={lang} data-projets={JSON.stringify(listeProjets)} data-pdf={pdfPour(lang)}>
   <input
     class="palette-champ"
     type="text"
@@ -43,6 +43,7 @@ const listeProjets = projets.map((p) => ({ slug: p.slug, titre: p.data.titre }))
     aria-expanded="true"
     aria-controls="palette-liste"
     aria-autocomplete="list"
+    aria-label={t(lang, 'palette.ouvrir')}
     placeholder={t(lang, 'palette.placeholder')}
     autocomplete="off"
     spellcheck="false"
@@ -168,6 +169,8 @@ const listeProjets = projets.map((p) => ({ slug: p.slug, titre: p.data.titre }))
       terminal.hidden = !mode;
       if (mode) {
         vide.hidden = true;
+        // Mode terminal : plus d'option active à annoncer.
+        champ.removeAttribute('aria-activedescendant');
         return;
       }
       const q = normaliser(champ.value.trim());
@@ -180,8 +183,10 @@ const listeProjets = projets.map((p) => ({ slug: p.slug, titre: p.data.titre }))
       terminal.textContent = '';
       filtrer();
       palette.showModal();
+      window.lenis?.stop();
       champ.focus();
     };
+    palette.addEventListener('close', () => window.lenis?.start());
     const activer = (o?: HTMLLIElement) => {
       if (!o) return;
       if (o.dataset.action === 'theme') {

@@ -1,0 +1,424 @@
+---
+import type { Lang } from '../lib/path';
+import { t } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+<!--
+  Curseur du site, souris uniquement (pointeur fin, pas de mouvement réduit). Sinon : curseur natif.
+  Le mode dépend de ce qui est sous le pointeur, voir ZONES dans le script :
+    defaut   point + anneau qui suit avec un léger retard
+    lien     l'anneau entoure la cible, le point disparaît
+    viseur   héros : réticule d'alignement d'antenne, lecture azimut / élévation
+    focale   profil : coins de cadrage d'appareil photo
+    paquet   parcours : un paquet qui transite, lecture du TTL du saut survolé
+    terminal terminaux et code : curseur bloc qui clignote
+    inverse  compétences : disque qui inverse les couleurs dessous
+    ping     contact : chaque clic envoie un écho
+    ouvrir   cartes projet : pastille « ouvrir »
+    loupe    visuels des pages projet : vraie loupe sur l'image
+-->
+<div class="curseur-site" aria-hidden="true" data-mode="defaut" data-ouvrir={t(lang, 'projets.ouvrir')} data-zoom={t(lang, 'curseur.zoom')}>
+  <div class="curseur-anneau"><span class="curseur-etiquette"></span></div>
+  <div class="curseur-point"></div>
+  <div class="curseur-lecture font-mono"></div>
+</div>
+
+<style>
+  /* display: contents : pas de contexte d'empilement commun, sinon le mode « inverse » ne verrait pas la page. */
+  .curseur-site {
+    display: contents;
+  }
+  .curseur-anneau,
+  .curseur-point,
+  .curseur-lecture {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 150;
+    pointer-events: none;
+    opacity: 0;
+  }
+  :global(html.curseur-actif) .curseur-site[data-visible='true'] > * {
+    opacity: 1;
+  }
+
+  /* Le point suit exactement le pointeur. */
+  .curseur-point {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition:
+      scale 0.25s var(--ease-out),
+      width 0.2s,
+      height 0.2s,
+      margin 0.2s,
+      border-radius 0.2s,
+      opacity 0.2s;
+  }
+
+  /* L'anneau suit avec un retard (position posée par le script). */
+  .curseur-anneau {
+    --taille: 30px;
+    display: grid;
+    place-items: center;
+    width: var(--taille);
+    height: var(--taille);
+    margin: calc(var(--taille) / -2) 0 0 calc(var(--taille) / -2);
+    border: 1px solid color-mix(in oklab, var(--fg) 45%, transparent);
+    border-radius: 50%;
+    background: transparent no-repeat;
+    color: var(--accent-ink);
+    transition:
+      width 0.35s var(--ease-out),
+      height 0.35s var(--ease-out),
+      margin 0.35s var(--ease-out),
+      border-radius 0.35s var(--ease-out),
+      border-color 0.25s,
+      background-color 0.25s,
+      rotate 0.35s var(--ease-out),
+      opacity 0.2s;
+  }
+  .curseur-etiquette {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .curseur-lecture {
+    margin: 22px 0 0 22px;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+  }
+  .curseur-lecture:empty {
+    display: none;
+  }
+
+  /* Ondes du mode ping, créées au clic. */
+  :global(.curseur-onde) {
+    position: fixed;
+    z-index: 150;
+    width: 120px;
+    height: 120px;
+    margin: -60px 0 0 -60px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: curseur-onde 0.9s var(--ease-out) forwards;
+  }
+  @keyframes curseur-onde {
+    from {
+      transform: scale(0.1);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  /* lien */
+  .curseur-site[data-mode='lien'] .curseur-anneau {
+    --taille: 48px;
+    border-color: var(--accent);
+  }
+  .curseur-site[data-mode='lien'] .curseur-point {
+    scale: 0;
+  }
+
+  /* viseur : réticule, le point devient le centre de visée. */
+  .curseur-site[data-mode='viseur'] .curseur-anneau {
+    --taille: 44px;
+    border-color: var(--accent);
+    background-image:
+      linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent)),
+      linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent));
+    background-size:
+      1px 10px, 1px 10px,
+      10px 1px, 10px 1px;
+    background-position:
+      50% 0, 50% 100%,
+      0 50%, 100% 50%;
+  }
+  .curseur-site[data-mode='viseur'] .curseur-point {
+    scale: 0.5;
+  }
+
+  /* focale : quatre coins de cadrage, pas de cercle. */
+  .curseur-site[data-mode='focale'] .curseur-anneau {
+    --taille: 52px;
+    --c: var(--fg);
+    border-color: transparent;
+    border-radius: 0;
+    background-image:
+      linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+      linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+      linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+      linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+    background-size:
+      10px 1px, 1px 10px,
+      10px 1px, 1px 10px,
+      10px 1px, 1px 10px,
+      10px 1px, 1px 10px;
+    background-position:
+      0 0, 0 0,
+      100% 0, 100% 0,
+      0 100%, 0 100%,
+      100% 100%, 100% 100%;
+  }
+
+  /* paquet : petit carré plein, posé sur la pointe. */
+  .curseur-site[data-mode='paquet'] .curseur-anneau {
+    --taille: 12px;
+    border-color: var(--accent);
+    border-radius: 1px;
+    background-color: var(--accent);
+    rotate: 45deg;
+  }
+  .curseur-site[data-mode='paquet'] .curseur-point {
+    scale: 0;
+  }
+
+  /* terminal : curseur bloc, l'anneau s'efface. */
+  .curseur-site[data-mode='terminal'] .curseur-anneau {
+    opacity: 0 !important;
+  }
+  .curseur-site[data-mode='terminal'] .curseur-point {
+    width: 9px;
+    height: 17px;
+    margin: -8px 0 0 -1px;
+    border-radius: 0;
+    animation: curseur-clignote 1.05s steps(1) infinite;
+  }
+  @keyframes curseur-clignote {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* inverse : le disque blanc en « différence » inverse le texte et le fond sous lui, dans les deux thèmes. */
+  .curseur-site[data-mode='inverse'] .curseur-anneau {
+    --taille: 72px;
+    border-color: transparent;
+    background-color: #fff;
+    mix-blend-mode: difference;
+  }
+  .curseur-site[data-mode='inverse'] .curseur-point {
+    scale: 0;
+  }
+
+  /* ping */
+  .curseur-site[data-mode='ping'] .curseur-anneau {
+    border-style: dashed;
+    border-color: var(--accent);
+  }
+
+  /* ouvrir : pastille pleine avec le mot. */
+  .curseur-site[data-mode='ouvrir'] .curseur-anneau {
+    --taille: 72px;
+    border-color: var(--accent);
+    background-color: var(--accent);
+  }
+  .curseur-site[data-mode='ouvrir'] .curseur-point {
+    scale: 0;
+  }
+  .curseur-site[data-mode='ouvrir'] .curseur-etiquette {
+    opacity: 1;
+  }
+
+  /* La lecture se décale hors des grands anneaux. */
+  .curseur-site:is([data-mode='loupe'], [data-mode='inverse']) .curseur-lecture {
+    margin: 64px 0 0 64px;
+  }
+
+  /* loupe : l'image agrandie est posée en fond par le script. */
+  .curseur-site[data-mode='loupe'] .curseur-anneau {
+    --taille: 150px;
+    border-color: var(--accent);
+    background-color: #fff;
+  }
+  .curseur-site[data-mode='loupe'] .curseur-point {
+    scale: 0;
+  }
+
+  /* Curseur natif caché seulement quand le nôtre tourne ; il revient pour la saisie et dans les fenêtres modales. */
+  :global(html.curseur-actif),
+  :global(html.curseur-actif *) {
+    cursor: none !important;
+  }
+  :global(html.curseur-actif :is(input, textarea, select, [contenteditable])) {
+    cursor: auto !important;
+  }
+  :global(html.curseur-actif:has(dialog[open]) *) {
+    cursor: auto !important;
+  }
+  :global(html:has(dialog[open])) .curseur-site > * {
+    opacity: 0 !important;
+  }
+</style>
+
+<script>
+  type Mode = 'defaut' | 'lien' | 'viseur' | 'focale' | 'paquet' | 'terminal' | 'inverse' | 'ping' | 'ouvrir' | 'loupe' | 'natif';
+
+  // Du plus précis au plus large : la première zone qui contient l'élément survolé gagne.
+  const CIBLES: [string, Mode][] = [
+    ['input, textarea, select, [contenteditable]', 'natif'],
+    ['[data-curseur]', 'ouvrir'],
+    ['[data-visionneuse]', 'loupe'],
+    ['a, button, summary, label, [role="button"]', 'lien'],
+    ['.terminal, pre.astro-code', 'terminal'],
+    ['#liaison', 'viseur'],
+    ['#profil', 'focale'],
+    ['#parcours', 'paquet'],
+    ['#competences', 'inverse'],
+    ['#contact', 'ping'],
+  ];
+  const ZOOM = 2.5;
+
+  const racine = document.querySelector<HTMLElement>('.curseur-site');
+  const ok = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
+
+  if (racine && ok) {
+    const anneau = racine.querySelector<HTMLElement>('.curseur-anneau')!;
+    const point = racine.querySelector<HTMLElement>('.curseur-point')!;
+    const lecture = racine.querySelector<HTMLElement>('.curseur-lecture')!;
+    const etiquette = racine.querySelector<HTMLElement>('.curseur-etiquette')!;
+    etiquette.textContent = racine.dataset.ouvrir ?? '';
+
+    let x = -100;
+    let y = -100;
+    let ax = x;
+    let ay = y;
+    let id = 0;
+    let mode: Mode = 'defaut';
+    let sous: Element | null = null;
+    let seq = 0;
+    let finPing = 0;
+
+    document.documentElement.classList.add('curseur-actif');
+
+    const trouver = (el: Element | null): [Mode, Element | null] => {
+      if (!el) return ['defaut', null];
+      for (const [sel, m] of CIBLES) {
+        const c = el.closest(sel);
+        if (c) return [m, c];
+      }
+      return ['defaut', null];
+    };
+
+    const pad = (n: number, l: number) => Math.abs(n).toFixed(1).padStart(l, '0');
+
+    // Ce qu'affiche la petite lecture mono à côté du curseur.
+    const lire = (m: Mode, cible: Element | null): string => {
+      if (m === 'viseur') {
+        const az = 60 + (x / innerWidth) * 60;
+        const el = (0.5 - y / innerHeight) * 8;
+        return `az ${pad(az, 5)}°  el ${el < 0 ? '-' : '+'}${pad(el, 3)}°`;
+      }
+      if (m === 'paquet') {
+        const saut = (sous as Element | null)?.closest('.saut');
+        if (!saut || !saut.parentElement) return '';
+        const n = [...saut.parentElement.querySelectorAll(':scope > .saut')].indexOf(saut) + 1;
+        return `ttl=${n}`;
+      }
+      if (m === 'ping' && performance.now() < finPing) return `icmp_seq=${seq} ttl=64`;
+      if (m === 'loupe') return `×${ZOOM}`;
+      void cible;
+      return '';
+    };
+
+    // Loupe : on reprend l'image affichée et on calcule son rendu (object-fit: cover, calée en haut).
+    const loupe = (cible: Element | null) => {
+      const img = cible?.querySelector('img');
+      if (!img || !img.naturalWidth) {
+        anneau.style.backgroundImage = '';
+        return;
+      }
+      const r = img.getBoundingClientRect();
+      const echelle = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight);
+      const lw = img.naturalWidth * echelle;
+      const lh = img.naturalHeight * echelle;
+      const ox = r.left + (r.width - lw) / 2;
+      const oy = r.top;
+      const rayon = anneau.offsetWidth / 2;
+      anneau.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+      anneau.style.backgroundSize = `${lw * ZOOM}px ${lh * ZOOM}px`;
+      anneau.style.backgroundPosition = `${-((ax - ox) * ZOOM - rayon)}px ${-((ay - oy) * ZOOM - rayon)}px`;
+    };
+
+    const evaluer = () => {
+      sous = document.elementFromPoint(x, y);
+      const [m, cible] = trouver(sous);
+      if (m !== mode) {
+        if (mode === 'loupe') anneau.style.backgroundImage = anneau.style.backgroundSize = anneau.style.backgroundPosition = '';
+        mode = m;
+        racine.dataset.mode = m === 'natif' ? 'defaut' : m;
+        racine.dataset.visible = m === 'natif' ? 'false' : 'true';
+      }
+      if (m === 'loupe') loupe(cible);
+      lecture.textContent = lire(m, cible);
+    };
+
+    const boucle = () => {
+      ax += (x - ax) * 0.2;
+      ay += (y - ay) * 0.2;
+      point.style.translate = `${x}px ${y}px`;
+      anneau.style.translate = `${ax}px ${ay}px`;
+      lecture.style.translate = `${ax}px ${ay}px`;
+      evaluer();
+      const loin = Math.abs(x - ax) + Math.abs(y - ay) > 0.3;
+      id = loin || performance.now() < finPing ? requestAnimationFrame(boucle) : 0;
+    };
+    const relancer = () => {
+      if (!id) id = requestAnimationFrame(boucle);
+    };
+
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch') return;
+        if (racine.dataset.visible !== 'true' && mode !== 'natif') {
+          // Première apparition : pas de glissement depuis le coin de l'écran.
+          ax = e.clientX;
+          ay = e.clientY;
+          racine.dataset.visible = 'true';
+        }
+        x = e.clientX;
+        y = e.clientY;
+        relancer();
+      },
+      { passive: true },
+    );
+    // La page défile sous un pointeur immobile : la zone peut changer.
+    addEventListener('scroll', relancer, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => (racine.dataset.visible = 'false'));
+    document.documentElement.addEventListener('pointerenter', () => mode !== 'natif' && (racine.dataset.visible = 'true'));
+
+    // Contact : chaque clic envoie un écho, comme un ping.
+    addEventListener('pointerdown', (e) => {
+      if (mode !== 'ping' || e.pointerType === 'touch') return;
+      const onde = document.createElement('div');
+      onde.className = 'curseur-onde';
+      onde.setAttribute('aria-hidden', 'true');
+      onde.style.left = `${e.clientX}px`;
+      onde.style.top = `${e.clientY}px`;
+      document.body.append(onde);
+      onde.addEventListener('animationend', () => onde.remove(), { once: true });
+      seq += 1;
+      finPing = performance.now() + 1400;
+      relancer();
+    });
+  }
+</script>

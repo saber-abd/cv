@@ -30,7 +30,7 @@ The project moved forward in versions:
 - **V4**: refactoring, real-time monitoring moved to a small UDP server that broadcasts the latest events to agents, and handing a ticket over to another agent.
 
 ```java
-// Extrait simplifié : un seul agent peut prendre un ticket, grâce à un verrou sur la ligne
+// Simplified excerpt: only one agent can take a ticket, thanks to a row lock
 conn.setAutoCommit(false);
 PreparedStatement sel = conn.prepareStatement(
     "SELECT statut FROM incidents WHERE id = ? FOR UPDATE");

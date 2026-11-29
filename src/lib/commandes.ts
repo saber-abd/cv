@@ -20,13 +20,17 @@ export function executer(entree: string, lang: Lang, projets: { slug: string; ti
     case 'whoami':
       return { sortie: [cv.nom, cv.titre] };
     case 'ls projets':
+    case 'ls projects':
+    case 'ls progetti':
     case 'ls':
       return { sortie: projets.map((p) => `${p.slug}/  ${p.titre}`) };
     case 'cat atouts':
+    case 'cat strengths':
+    case 'cat punti-di-forza':
       return { sortie: cv.atouts.map((a) => `${a.titre} : ${a.texte}`) };
     case 'ping saber':
       return {
-        sortie: ['PING saber (127.0.0.1) : 56 octets', '64 octets de saber : icmp_seq=1 ttl=64 temps=0,4 ms'],
+        sortie: [t(lang, 'commande.ping1'), t(lang, 'commande.ping2')],
         action: { type: 'aller', url: `${localizedPath(lang, 'home')}#contact` },
       };
     case 'sudo embauche saber':

@@ -19,7 +19,7 @@ const { lang, ms } = Astro.props;
         <button type="button" class="bouton bouton-plein email-afficher" data-aimant>{t(lang, 'contact.afficher')}</button>
       </div>
       <a href={LINKEDIN} class="bouton" rel="noopener" data-aimant>{t(lang, 'contact.linkedin')}</a>
-      <a href={pdfPour(lang)} class="bouton lien-cv" download data-aimant>{t(lang, 'contact.cv')}</a>
+      <a href={pdfPour(lang)} class="bouton lien-cv" download data-aimant data-astro-prefetch="false">{t(lang, 'contact.cv')}</a>
     </div>
   </div>
 </section>
@@ -37,7 +37,8 @@ const { lang, ms } = Astro.props;
     transition:
       border-color 0.2s,
       background-color 0.2s,
-      color 0.2s;
+      color 0.2s,
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .bouton:hover {
     border-color: var(--fg);
@@ -80,7 +81,14 @@ const { lang, ms } = Astro.props;
         await navigator.clipboard.writeText(adresse);
         copier.textContent = bloc.dataset.copie!;
         setTimeout(() => (copier.textContent = bloc.dataset.copier!), 1800);
-      } catch {}
+      } catch {
+        // Presse-papiers refusé : on sélectionne l'adresse pour une copie à la main.
+        const plage = document.createRange();
+        plage.selectNodeContents(lien);
+        const sel = getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(plage);
+      }
     });
     bloc.replaceChildren(lien, copier);
     lien.focus();
@@ -89,7 +97,6 @@ const { lang, ms } = Astro.props;
   // Boutons légèrement attirés par le pointeur (souris seulement, pas en mouvement réduit).
   if (window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
     document.querySelectorAll<HTMLElement>('[data-aimant]').forEach((b) => {
-      b.style.transition += ', transform 0.35s cubic-bezier(.2,.7,.2,1)';
       b.addEventListener('pointermove', (e) => {
         const r = b.getBoundingClientRect();
         const x = (e.clientX - r.left - r.width / 2) * 0.18;

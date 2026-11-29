@@ -30,7 +30,7 @@ Il progetto è andato avanti per versioni:
 - **V4**: refactoring, supervisione in tempo reale spostata su un piccolo server UDP che diffonde gli ultimi eventi agli operatori, delega di un ticket a un altro operatore.
 
 ```java
-// Extrait simplifié : un seul agent peut prendre un ticket, grâce à un verrou sur la ligne
+// Estratto semplificato: un solo agente può prendere un ticket, grazie a un lock sulla riga
 conn.setAutoCommit(false);
 PreparedStatement sel = conn.prepareStatement(
     "SELECT statut FROM incidents WHERE id = ? FOR UPDATE");

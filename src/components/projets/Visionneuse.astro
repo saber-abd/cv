@@ -7,7 +7,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 ---
-<dialog class="visionneuse" aria-label={t(lang, 'projet.agrandir')}>
+<dialog class="visionneuse" data-lenis-prevent aria-label={t(lang, 'projet.agrandir')}>
   <form method="dialog" class="flex justify-end">
     <button class="visionneuse-fermer font-mono text-sm" aria-label={t(lang, 'projet.fermer')}>{t(lang, 'projet.fermer')}</button>
   </form>
@@ -74,9 +74,13 @@ const { lang } = Astro.props;
         img.alt = b.dataset.alt ?? '';
         legende.textContent = b.dataset.legende ?? '';
         dialogue.showModal();
+        window.lenis?.stop();
       }),
     );
-    dialogue.addEventListener('close', () => declencheur?.focus());
+    dialogue.addEventListener('close', () => {
+      window.lenis?.start();
+      declencheur?.focus();
+    });
     dialogue.addEventListener('click', (e) => {
       if (e.target === dialogue) dialogue.close();
     });

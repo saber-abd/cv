@@ -18,7 +18,7 @@ const { lang, titre, lignes, legende, invite = '$ ' } = Astro.props;
       <span class="font-mono text-xs text-muted">{titre}</span>
       <button type="button" class="terminal-rejouer font-mono text-xs">{t(lang, 'terminal.rejouer')}</button>
     </div>
-    <pre class="terminal-corps" tabindex="0"><code>{lignes.map((l) => (
+    <pre class="terminal-corps" tabindex="0" aria-label={titre}><code>{lignes.map((l) => (
       <span class:list={['tl', `tl-${l.genre}`]} data-pause={l.pause}>{l.texte}</span>
     ))}</code></pre>
   </div>
@@ -105,6 +105,15 @@ const { lang, titre, lignes, legende, invite = '$ ' } = Astro.props;
       l.classList.remove('vue', 'curseur');
       l.textContent = l.dataset.texte!;
     });
+    const corps = term.querySelector('.terminal-corps');
+    // Mouvement réduit : « Rejouer » affiche tout d'un coup.
+    if (reduit) {
+      lignes.forEach((l) => l.classList.add('vue'));
+      term.dataset.etat = 'fini';
+      return;
+    }
+    // Pendant la frappe, le texte est incomplet : on le signale aux lecteurs d'écran.
+    corps?.setAttribute('aria-busy', 'true');
     term.dataset.etat = 'frappe';
     for (const l of lignes) {
       if ((term as any)._jeton !== jeton) return;
@@ -122,6 +131,7 @@ const { lang, titre, lignes, legende, invite = '$ ' } = Astro.props;
       }
     }
     term.dataset.etat = 'fini';
+    corps?.removeAttribute('aria-busy');
   }
 
   document.querySelectorAll<HTMLElement>('.terminal').forEach((term) => {

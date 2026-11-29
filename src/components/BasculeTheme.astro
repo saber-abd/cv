@@ -11,6 +11,7 @@ const { lang } = Astro.props;
   type="button"
   class="bascule-theme grid size-9 place-items-center rounded-full text-muted transition-colors hover:text-fg"
   aria-label={t(lang, 'theme.label')}
+  data-label={t(lang, 'theme.label')}
   data-clair={t(lang, 'theme.clair')}
   data-sombre={t(lang, 'theme.sombre')}
 >
@@ -22,13 +23,24 @@ const { lang } = Astro.props;
 
 <script>
   // Bascule clair / sombre, mémorisée, avec dévoilement circulaire si le navigateur le permet.
+  // Le nom du bouton dit le thème actuel ; theme-color suit pour la barre du navigateur mobile.
+  function annoncer() {
+    const clair = document.documentElement.getAttribute('data-theme') === 'light';
+    document.querySelectorAll<HTMLButtonElement>('.bascule-theme').forEach((b) => {
+      b.setAttribute('aria-label', `${b.dataset.label} (${clair ? b.dataset.clair : b.dataset.sombre})`);
+    });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', clair ? '#f1efe8' : '#0e0f0c');
+  }
+
   function appliquer(theme: 'light' | 'dark') {
     document.documentElement.setAttribute('data-theme', theme);
     try {
       localStorage.setItem('cv-theme', theme);
     } catch {}
+    annoncer();
   }
 
+  annoncer();
   document.querySelectorAll<HTMLButtonElement>('.bascule-theme').forEach((bouton) => {
     bouton.addEventListener('click', () => {
       const suivant = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';

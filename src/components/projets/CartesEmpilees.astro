@@ -1,6 +1,5 @@
 ---
 import CarteProjet from './CarteProjet.astro';
-import CurseurOuvrir from './CurseurOuvrir.astro';
 import { getProjets } from '../../lib/projets';
 import { localizedPath, type Lang } from '../../lib/path';
 import { t } from '../../i18n';
@@ -30,7 +29,6 @@ const projets = await getProjets(lang);
       ))}
     </ol>
   </div>
-  <CurseurOuvrir lang={lang} />
 </section>
 
 <style>

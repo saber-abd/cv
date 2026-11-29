@@ -2,19 +2,22 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { themeSombre, themeClair } from './shiki-contraste.mjs';
 
 export default defineConfig({
   site: 'https://saber-abd.github.io',
   base: '/cv',
   trailingSlash: 'always',
   output: 'static',
+  // Pages chargées au survol des liens : navigation native conservée (pas de ClientRouter).
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   i18n: {
     defaultLocale: 'fr',
     locales: ['fr', 'en', 'it'],
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
   markdown: {
-    shikiConfig: { themes: { dark: 'vitesse-dark', light: 'vitesse-light' }, defaultColor: false },
+    shikiConfig: { themes: { dark: themeSombre, light: themeClair }, defaultColor: false },
   },
   integrations: [
     sitemap({

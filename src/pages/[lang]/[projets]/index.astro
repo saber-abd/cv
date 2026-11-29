@@ -1,7 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import CarteProjet from '../../../components/projets/CarteProjet.astro';
-import CurseurOuvrir from '../../../components/projets/CurseurOuvrir.astro';
 import DefilementLisse from '../../../components/DefilementLisse.astro';
 import { getProjets } from '../../../lib/projets';
 import { LANGS, SEGMENT_PROJETS, type Lang } from '../../../lib/path';
@@ -26,14 +25,14 @@ const types = [...new Set(projets.map((p) => p.data.type))];
         <button type="button" class="filtre" data-filtre={ty} aria-pressed="false">{t(lang, `projets.type.${ty}` as UiKey)}</button>
       ))}
     </div>
+    <p class="filtre-compte sr-only" aria-live="polite" data-modele={t(lang, 'projets.compte')}></p>
   </section>
 
   <section class="conteneur pb-32">
     <div class="grid gap-20 border-t border-line pt-14">
-      {projets.map((p, i) => <CarteProjet lang={lang} projet={p} eager={i < 2} />)}
+      {projets.map((p, i) => <CarteProjet lang={lang} projet={p} eager={i < 2} niveau={2} />)}
     </div>
   </section>
-  <CurseurOuvrir lang={lang} />
   <DefilementLisse />
 </Base>
 
@@ -64,11 +63,15 @@ const types = [...new Set(projets.map((p) => p.data.type))];
   // Filtre par type : masque les cartes des autres types.
   const boutons = document.querySelectorAll<HTMLButtonElement>('.filtre');
   const cartes = document.querySelectorAll<HTMLElement>('.carte-projet');
+  const compte = document.querySelector<HTMLElement>('.filtre-compte');
   boutons.forEach((b) =>
     b.addEventListener('click', () => {
       const f = b.dataset.filtre;
       boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       cartes.forEach((c) => (c.hidden = f !== 'tous' && c.dataset.type !== f));
+      // Annonce le nombre de projets affichés aux lecteurs d'écran.
+      const n = [...cartes].filter((c) => !c.hidden).length;
+      if (compte) compte.textContent = (compte.dataset.modele ?? '').replace('{n}', String(n));
     }),
   );
 </script>

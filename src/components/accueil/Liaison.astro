@@ -149,6 +149,38 @@ const pd = pylone(B.x + 10, -1);
 </style>
 
 <script>
+  import { gsap, MQ } from '../../lib/motion/gsap';
+
+  // Faisceau tracé d'un pylône à l'autre une fois les pylônes dessinés, puis il reprend son pointillé.
+  // Une seule fois, au chargement (le héros est visible d'entrée). Le CSS d'apparition reste en repli.
+  const faisceau = document.querySelector<SVGPathElement>('.liaison .faisceau');
+  if (faisceau) {
+    gsap.matchMedia().add(MQ.motion, () => {
+      // pathLength="1" fausserait le calcul de longueur de DrawSVG : retiré le temps du tracé.
+      faisceau.removeAttribute('pathLength');
+      const tw = gsap.fromTo(
+        faisceau,
+        { animation: 'none', opacity: 0.9, drawSVG: '0%' },
+        {
+          drawSVG: '100%',
+          duration: 0.9,
+          delay: 1.2,
+          ease: 'power2.inOut',
+          // On garde animation: none et l'opacité en ligne, sinon l'apparition CSS rejouerait.
+          onComplete: () => {
+            faisceau.setAttribute('pathLength', '1');
+            gsap.set(faisceau, { clearProps: 'strokeDasharray,strokeDashoffset' });
+          },
+        },
+      );
+      return () => {
+        tw.kill();
+        faisceau.setAttribute('pathLength', '1');
+        gsap.set(faisceau, { clearProps: 'all' });
+      };
+    });
+  }
+
   // Onde portée par le faisceau : son amplitude suit (un peu) la hauteur du pointeur.
   // Arrêtée hors écran, figée en mouvement réduit.
   const onde = document.querySelector<SVGPathElement>('.liaison .onde');

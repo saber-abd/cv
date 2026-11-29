@@ -2,8 +2,10 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, DrawSVGPlugin);
 // La barre d'adresse mobile change la hauteur de fenêtre : sans ce réglage, les épinglages sautent.
 ScrollTrigger.config({ ignoreMobileResize: true });
 
@@ -49,4 +51,4 @@ export function splitLines(el: Element, vars: gsap.TweenVars = {}): SplitText | 
   });
 }
 
-export { gsap, ScrollTrigger, SplitText };
+export { gsap, ScrollTrigger, SplitText, ScrambleTextPlugin, DrawSVGPlugin };

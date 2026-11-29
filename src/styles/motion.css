@@ -50,6 +50,9 @@
   transition-delay: calc(var(--i, 0) * var(--reveal-stagger, 90ms));
 }
 .js [data-reveal-group].is-revealed > * { opacity: 1; translate: none; }
+/* Navigation au clavier : un élément focalisé avant sa révélation doit rester visible. */
+.js [data-reveal]:focus-within,
+.js [data-reveal-group]:focus-within > * { opacity: 1; translate: none; scale: 1; clip-path: none; }
 
 
 @media (prefers-reduced-motion: reduce) {

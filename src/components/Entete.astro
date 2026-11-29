@@ -28,8 +28,8 @@ const accueil = localizedPath(lang, 'home');
       </nav>
       <SelecteurLangue lang={lang} route={route} slug={slug} />
       <button type="button" class="ouvrir-palette inline-flex items-center gap-1 rounded-[4px] border border-line px-2 py-1 font-mono text-xs text-muted transition-colors hover:text-fg" title={t(lang, 'palette.ouvrir')} aria-keyshortcuts="Control+K">
-        <span class="md:hidden">{t(lang, 'nav.menu')}</span>
-        <span class="hidden md:inline"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
+        <span class="md:hidden" aria-hidden="true">{t(lang, 'nav.menu')}</span>
+        <span class="hidden md:inline" aria-hidden="true"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
         <span class="sr-only">{t(lang, 'palette.ouvrir')}</span>
       </button>
       <BasculeTheme lang={lang} />
