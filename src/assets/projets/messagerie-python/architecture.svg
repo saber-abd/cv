@@ -6,7 +6,7 @@
     <rect x="640" y="610" width="330" height="190" rx="6"/>
     <rect x="1210" y="410" width="290" height="180" rx="6"/>
   </g>
-  <g stroke="#c8f560" stroke-width="2.5" fill="none">
+  <g stroke="#ffb000" stroke-width="2.5" fill="none">
     <path d="M400 460 L640 300"/>
     <path d="M400 540 L640 700"/>
   </g>

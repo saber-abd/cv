@@ -8,7 +8,7 @@
     <rect x="860" y="650" width="300" height="160" rx="6"/>
     <rect x="1260" y="420" width="260" height="160" rx="6"/>
   </g>
-  <g stroke="#c8f560" stroke-width="2.5" fill="none">
+  <g stroke="#ffb000" stroke-width="2.5" fill="none">
     <path d="M340 470 L450 270"/>
     <path d="M340 530 L450 730"/>
     <path d="M750 270 L860 270"/>

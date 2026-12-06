@@ -68,6 +68,10 @@ const { lang } = Astro.props;
   .indicateur-saut[data-visible='true'] {
     opacity: 1;
   }
+  /* Il s'efface quand le pied de page arrive, sinon il chevauche ses textes. */
+  .indicateur-saut[data-pied='true'] {
+    opacity: 0;
+  }
   .is-nom {
     color: var(--fg);
     min-width: 10ch;
@@ -106,6 +110,10 @@ const { lang } = Astro.props;
       { rootMargin: '-50% 0px -50% 0px' },
     );
     sections.forEach((s) => io.observe(s));
+    const pied = document.querySelector('footer');
+    if (pied) {
+      new IntersectionObserver(([e]) => (ind.dataset.pied = String(e.isIntersecting)), { rootMargin: '0px 0px 48px 0px' }).observe(pied);
+    }
   }
   // Repli JS seulement si le navigateur ne connaît pas animation-timeline.
   if (barre && !CSS.supports('animation-timeline: scroll()')) {
