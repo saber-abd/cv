@@ -1,6 +1,7 @@
 ---
 import SelecteurLangue from './SelecteurLangue.astro';
 import BasculeTheme from './BasculeTheme.astro';
+import Bandeau from './Bandeau.astro';
 import { localizedPath, type Lang, type RouteKey } from '../lib/path';
 import { t } from '../i18n';
 
@@ -22,7 +23,10 @@ const accueil = localizedPath(lang, 'home');
       <span>saber abbadi</span>
     </a>
     <div class="flex items-center gap-1 sm:gap-3">
-      <nav aria-label={t(lang, 'nav.menu')} class="hidden items-center gap-5 text-[0.9375rem] sm:flex">
+      <div class="hidden md:block">
+        <Bandeau lang={lang} route={route} slug={slug} />
+      </div>
+      <nav aria-label={t(lang, 'nav.menu')} class="hidden items-center gap-5 text-[0.9375rem] sm:flex md:hidden">
         <a class="lien-souligne" href={localizedPath(lang, 'projects')}>{t(lang, 'nav.projets')}</a>
         <a class="lien-souligne" href={`${accueil}#contact`}>{t(lang, 'nav.contact')}</a>
       </nav>
@@ -47,7 +51,11 @@ const accueil = localizedPath(lang, 'home');
   .entete[data-defile='true'] {
     border-bottom-color: var(--line);
   }
-  .entete[data-cache='true'] {
+  .entete[data-menu='true'] {
+    background: var(--bg);
+    border-bottom-color: var(--line);
+  }
+  .entete[data-cache='true']:not([data-menu]) {
     transform: translateY(-100%);
   }
 </style>

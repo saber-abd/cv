@@ -18,8 +18,10 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Page sans adresse propre (404) : ni canonical, ni hreflang, ni og:url. */
+  sansCanonique?: boolean;
 }
-const { lang, route, slug, title, description, noindex = false } = Astro.props;
+const { lang, route, slug, title, description, noindex = false, sansCanonique = false } = Astro.props;
 const titre = title ? `${title} | Saber ABBADI` : t(lang, 'meta.titre');
 const desc = description ?? t(lang, 'meta.description');
 const alternates = alternatePaths(route, slug);
@@ -34,17 +36,17 @@ const ogLocale = { fr: 'fr_FR', en: 'en_GB', it: 'it_IT' }[lang];
     <title>{titre}</title>
     <meta name="description" content={desc} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonique} />
-    {Object.entries(alternates).map(([l, href]) => (
+    {!sansCanonique && <link rel="canonical" href={canonique} />}
+    {!sansCanonique && Object.entries(alternates).map(([l, href]) => (
       <link rel="alternate" hreflang={l} href={new URL(href, Astro.site).href} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={new URL(route === 'home' ? withBase('') : alternates.fr, Astro.site).href} />
+    {!sansCanonique && <link rel="alternate" hreflang="x-default" href={new URL(route === 'home' ? withBase('') : alternates.fr, Astro.site).href} />}
     <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#0e0f0c" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={titre} />
     <meta property="og:description" content={desc} />
-    <meta property="og:url" content={canonique} />
+    {!sansCanonique && <meta property="og:url" content={canonique} />}
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:image" content={new URL(withBase(`og/${lang}.png`), Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />

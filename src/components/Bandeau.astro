@@ -1,0 +1,529 @@
+---
+import { Picture } from 'astro:assets';
+import { getProjets } from '../lib/projets';
+import { localizedPath, type Lang, type RouteKey } from '../lib/path';
+import { t, type UiKey } from '../i18n';
+import { SAUTS } from '../data/sauts';
+import { LINKEDIN, pdfPour } from '../data/contact';
+import { getCv } from '../data';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  slug?: string;
+}
+const { lang, route, slug } = Astro.props;
+const accueil = localizedPath(lang, 'home');
+const projets = await getProjets(lang);
+const dispo = getCv(lang).dispo;
+// Sur une page projet, l'aperçu montre d'abord le projet courant.
+const apercuInitial = Math.max(0, projets.findIndex((p) => route === 'project' && p.slug === slug));
+---
+<!--
+  Bandeau de navigation (bureau, 768 px et plus). Chaque onglet est un vrai lien ; au survol ou au focus,
+  une bande pleine largeur se déroule sous l'en-tête et montre le groupe de l'onglet.
+  Techniques : déroulé par clip-path piloté par une propriété @property animée (hauteur mesurée), repère d'onglet en CSS anchor positioning
+  (repli en transform), glissement directionnel entre groupes, latences brouillées par GSAP ScrambleText
+  chargé à la demande, « vous êtes ici » par IntersectionObserver, aperçus projet balayés au clip-path.
+  Sans JS : trois liens simples, les groupes ne s'affichent pas.
+-->
+<nav class="bandeau" aria-label={t(lang, 'nav.menu')} data-ouvert="false">
+  <ul class="bandeau-onglets">
+    <li class="onglet" data-i="0">
+      <a class="onglet-lien" href={accueil}>{t(lang, 'menu.sommaire')}</a>
+      <div class="groupe">
+        <div class="groupe-corps conteneur">
+          <p class="groupe-trace font-mono text-xs text-muted" aria-hidden="true">{t(lang, 'menu.trace')}</p>
+          <ol class="sauts">
+            {SAUTS.map((s, i) => (
+              <li>
+                <a href={`${accueil}#${s.id}`} class="saut-lien" data-saut-id={s.id}>
+                  <span class="saut-n font-mono tnum" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="saut-nom">{t(lang, s.cle)}</span>
+                  <span class="saut-ms font-mono tnum" aria-hidden="true">{s.ms} ms</span>
+                  <span class="saut-ici font-mono">{t(lang, 'menu.ici')}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </li>
+
+    <li class="onglet" data-i="1">
+      <a class="onglet-lien" href={localizedPath(lang, 'projects')} aria-current={route === 'projects' ? 'page' : undefined}>{t(lang, 'nav.projets')}</a>
+      <div class="groupe">
+        <div class="groupe-corps conteneur groupe-projets">
+          <ul class="projets-liste">
+            {projets.map((p, i) => (
+              <li>
+                <a href={localizedPath(lang, 'project', p.slug)} class="projet-lien" data-apercu={i} aria-current={route === 'project' && slug === p.slug ? 'page' : undefined}>
+                  <span class="projet-meta font-mono text-xs text-muted tnum">{t(lang, `projets.type.${p.data.type}` as UiKey)} · {p.data.annee}</span>
+                  <span class="projet-titre">{p.data.titre}</span>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={localizedPath(lang, 'projects')} class="projets-tous lien-souligne text-sm">{t(lang, 'projets.voirTous')}</a>
+            </li>
+          </ul>
+          <div class="apercus" aria-hidden="true">
+            {projets.map((p, i) => (
+              <Picture
+                src={p.data.couverture}
+                formats={['avif', 'webp']}
+                widths={[360, 640]}
+                sizes="28rem"
+                alt=""
+                class="apercu"
+                data-actif={i === apercuInitial ? 'true' : 'false'}
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li class="onglet" data-i="2">
+      <a class="onglet-lien" href={`${accueil}#contact`}>{t(lang, 'nav.contact')}</a>
+      <div class="groupe">
+        <div class="groupe-corps conteneur groupe-contact">
+          <div class="contact-accroche">
+            <p class="font-serif">{t(lang, 'menu.ecrire')}</p>
+            <p class="mt-4 font-sans text-base not-italic text-muted">{dispo}</p>
+          </div>
+          <ul class="contact-liste">
+            <li><a href={`${accueil}#contact`} class="contact-lien">{t(lang, 'contact.titre')}<span aria-hidden="true">↘</span></a></li>
+            <li><a href={LINKEDIN} class="contact-lien" rel="noopener">{t(lang, 'contact.linkedin')}<span aria-hidden="true">↗</span></a></li>
+            <li><a href={pdfPour(lang)} class="contact-lien" download data-astro-prefetch="false">{t(lang, 'contact.cv')}<span aria-hidden="true">↓</span></a></li>
+            <li>
+              <button type="button" class="contact-lien ouvrir-palette">
+                {t(lang, 'palette.ouvrir')}<span class="font-mono text-xs text-muted" aria-hidden="true"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </li>
+  </ul>
+  <div class="bandeau-toile" aria-hidden="true"></div>
+  <span class="bandeau-repere" aria-hidden="true"></span>
+</nav>
+
+<style>
+  .bandeau-onglets {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+  }
+  .onglet-lien {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    border-radius: 3px;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .onglet-lien[aria-current='page'] {
+    color: var(--accent);
+  }
+
+  /* Sans JS, les groupes n'existent pas visuellement : les onglets restent de simples liens. */
+  .groupe,
+  .bandeau-toile,
+  .bandeau-repere {
+    display: none;
+  }
+
+  :global(.js) .groupe {
+    display: block;
+    position: fixed;
+    inset: 4rem 0 auto 0;
+    z-index: 2;
+    visibility: hidden;
+    opacity: 0;
+    clip-path: inset(0 0 calc(100% - var(--h)) 0);
+    translate: calc(var(--sens, 1) * 2rem) 0;
+    transition:
+      opacity 0.28s var(--ease-out),
+      translate 0.45s var(--ease-out),
+      visibility 0s linear 0.45s;
+  }
+  :global(.js) .bandeau[data-ouvert='true'] .onglet[data-actif='true'] .groupe {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.35s var(--ease-out) 0.08s,
+      translate 0.5s var(--ease-out) 0.04s,
+      visibility 0s;
+  }
+  /* Le groupe qu'on quitte part du côté opposé à celui où l'on va. */
+  :global(.js) .bandeau[data-ouvert='true'] .onglet[data-sortant='true'] .groupe {
+    translate: calc(var(--sens, 1) * -2rem) 0;
+  }
+
+  /* La toile : bande pleine largeur, dévoilée de haut en bas jusqu'à la hauteur du groupe actif.
+     --h est déclarée avec @property : elle s'anime elle-même, et le filet du bas la suit. */
+  @property --h {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  :global(.js) .bandeau-toile {
+    display: block;
+    position: fixed;
+    inset: 4rem 0 auto 0;
+    z-index: 1;
+    height: 30rem;
+    background:
+      linear-gradient(to bottom, transparent calc(var(--h) - 1px), var(--line) calc(var(--h) - 1px), var(--line) var(--h), transparent var(--h)),
+      var(--bg);
+    clip-path: inset(0 0 calc(30rem - var(--h)) 0);
+    pointer-events: none;
+  }
+  /* La hauteur vit sur le bandeau : toile et groupes la lisent, donc se déroulent ensemble. */
+  :global(.js) .bandeau {
+    transition: --h 0.5s var(--ease-in-out);
+  }
+  :global(.js) .bandeau[data-ouvert='false'] {
+    --h: 0px !important;
+  }
+  :global(.js) .bandeau[data-ouvert='true'] .bandeau-toile {
+    pointer-events: auto;
+  }
+
+  /* Repère sous l'onglet actif : ancré par CSS anchor positioning, sinon placé par le script. */
+  :global(.js) .bandeau-repere {
+    display: block;
+    position: fixed;
+    z-index: 3;
+    top: calc(4rem - 2px);
+    left: 0;
+    width: 1px;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transform-origin: 0 50%;
+    transition:
+      opacity 0.2s,
+      transform 0.45s var(--ease-out);
+    pointer-events: none;
+  }
+  :global(.js) .bandeau[data-ouvert='true'] .bandeau-repere {
+    opacity: 1;
+  }
+  @supports (anchor-name: --a) {
+    .onglet[data-actif='true'] .onglet-lien {
+      anchor-name: --bandeau-actif;
+    }
+    :global(.js) .bandeau-repere {
+      position-anchor: --bandeau-actif;
+      left: anchor(left);
+      width: anchor-size(width);
+      transform: none !important;
+      transition:
+        opacity 0.2s,
+        left 0.45s var(--ease-out),
+        width 0.45s var(--ease-out);
+    }
+  }
+
+  .groupe-corps {
+    padding-block: 2rem 2.5rem;
+  }
+
+  /* Sommaire : traceroute en deux colonnes. */
+  .groupe-trace {
+    margin-bottom: 1.25rem;
+  }
+  .sauts {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(4, auto);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .saut-lien {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto auto;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .saut-n,
+  .saut-ms {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  .saut-nom {
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+    transition: translate 0.35s var(--ease-out);
+  }
+  .saut-ici {
+    display: none;
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  .saut-lien[data-ici='true'] .saut-ici {
+    display: inline;
+  }
+  .saut-lien[data-ici='true'] .saut-n {
+    color: var(--accent);
+  }
+  .saut-lien:hover .saut-nom,
+  .saut-lien:focus-visible .saut-nom {
+    translate: 0.6rem 0;
+  }
+  .saut-lien:hover .saut-ms {
+    color: var(--fg);
+  }
+
+  /* Projets : liste à gauche, aperçu à droite. */
+  .groupe-projets {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3rem;
+  }
+  .projets-liste {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .projet-lien {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .projet-titre {
+    font-size: 1.2rem;
+    line-height: 1.2;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    justify-self: start;
+    transition: background-size 0.4s var(--ease-out);
+  }
+  .projet-lien:hover .projet-titre,
+  .projet-lien:focus-visible .projet-titre,
+  .projet-lien[aria-current='page'] .projet-titre {
+    background-size: 100% 1px;
+  }
+  .projets-tous {
+    display: inline-block;
+    margin-top: 1rem;
+  }
+  .apercus {
+    position: relative;
+    align-self: start;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg-2);
+  }
+  .apercus :global(picture),
+  .apercus :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .apercus :global(.apercu) {
+    clip-path: inset(0 0 0 100%);
+    transition: clip-path 0.55s var(--ease-in-out);
+  }
+  .apercus :global(.apercu[data-actif='true']) {
+    clip-path: inset(0 0 0 0);
+    z-index: 1;
+  }
+
+  /* Contact : une accroche, quatre gestes. */
+  .groupe-contact {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+    align-items: start;
+  }
+  .contact-accroche > .font-serif {
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-style: italic;
+    line-height: 1.05;
+  }
+  .contact-liste {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .contact-lien {
+    display: flex;
+    width: 100%;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.15rem;
+    text-align: left;
+    text-decoration: none;
+  }
+  .contact-lien > span {
+    transition: translate 0.35s var(--ease-out);
+  }
+  .contact-lien:hover > span,
+  .contact-lien:focus-visible > span {
+    translate: 0.35rem 0;
+  }
+
+  /* Apparition en cascade des lignes du groupe actif. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .groupe :is(.sauts > li, .projets-liste > li, .contact-liste > li, .contact-accroche) {
+      opacity: 0;
+      translate: 0 0.6rem;
+      transition:
+        opacity 0.4s var(--ease-out),
+        translate 0.5s var(--ease-out);
+    }
+    :global(.js) .bandeau[data-ouvert='true'] .onglet[data-actif='true'] .groupe :is(.sauts > li, .projets-liste > li, .contact-liste > li, .contact-accroche) {
+      opacity: 1;
+      translate: 0 0;
+      transition-delay: calc(0.06s + var(--k, 0) * 0.035s);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .groupe,
+    :global(.js) .bandeau-toile,
+    :global(.js) .bandeau-repere,
+    .apercus :global(.apercu) {
+      transition: none !important;
+    }
+    :global(.js) .groupe {
+      translate: none !important;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.bandeau');
+  if (nav) {
+    const onglets = [...nav.querySelectorAll<HTMLElement>('.onglet')];
+    const toile = nav.querySelector<HTMLElement>('.bandeau-toile')!;
+    const repere = nav.querySelector<HTMLElement>('.bandeau-repere')!;
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const ancre = CSS.supports('anchor-name: --a');
+    let actif = -1;
+    let minuterie = 0;
+
+    // Rang de chaque ligne pour la cascade.
+    nav.querySelectorAll('.groupe').forEach((g) =>
+      g.querySelectorAll<HTMLElement>(':scope .sauts > li, :scope .projets-liste > li, :scope .contact-liste > li').forEach((li, k) => li.style.setProperty('--k', String(k))),
+    );
+
+    const placerRepere = () => {
+      if (ancre || actif < 0) return;
+      const r = onglets[actif].querySelector('.onglet-lien')!.getBoundingClientRect();
+      repere.style.transform = `translateX(${r.left}px) scaleX(${r.width})`;
+    };
+
+    let scramble: ((el: Element) => void) | null = null;
+    const brouiller = async () => {
+      if (reduit.matches) return;
+      if (!scramble) {
+        const { gsap } = await import('../lib/motion/gsap');
+        scramble = (el) => gsap.to(el, { duration: 0.6, scrambleText: { text: el.textContent ?? '', chars: '0123456789', speed: 0.6 } });
+      }
+      onglets[0].querySelectorAll('.saut-ms').forEach((el) => scramble!(el));
+    };
+
+    const ouvrir = (i: number) => {
+      clearTimeout(minuterie);
+      if (i === actif && nav.dataset.ouvert === 'true') return;
+      const etaitOuvert = nav.dataset.ouvert === 'true';
+      nav.style.setProperty('--sens', String(i > actif && etaitOuvert ? 1 : i < actif && etaitOuvert ? -1 : 0));
+      onglets.forEach((o, k) => {
+        o.dataset.sortant = String(etaitOuvert && k === actif && k !== i);
+        o.dataset.actif = String(k === i);
+      });
+      actif = i;
+      nav.dataset.ouvert = 'true';
+      const corps = onglets[i].querySelector<HTMLElement>('.groupe-corps')!;
+      nav.style.setProperty('--h', `${Math.min(corps.offsetHeight, toile.offsetHeight)}px`);
+      document.querySelector('.entete')?.setAttribute('data-menu', 'true');
+      placerRepere();
+      if (i === 0) brouiller();
+    };
+
+    const fermer = (delai = 220) => {
+      clearTimeout(minuterie);
+      minuterie = window.setTimeout(() => {
+        nav.dataset.ouvert = 'false';
+        onglets.forEach((o) => (o.dataset.sortant = 'false'));
+        document.querySelector('.entete')?.removeAttribute('data-menu');
+      }, delai);
+    };
+
+    onglets.forEach((o, i) => {
+      // Un léger délai à l'ouverture évite de déplier le bandeau quand la souris ne fait que passer.
+      o.querySelector('.onglet-lien')!.addEventListener('pointerenter', (e) => {
+        if ((e as PointerEvent).pointerType === 'touch') return;
+        clearTimeout(minuterie);
+        if (nav.dataset.ouvert === 'true') ouvrir(i);
+        else minuterie = window.setTimeout(() => ouvrir(i), 90);
+      });
+      o.addEventListener('focusin', () => ouvrir(i));
+    });
+    nav.addEventListener('pointerenter', () => nav.dataset.ouvert === 'true' && clearTimeout(minuterie));
+    nav.addEventListener('pointerleave', () => fermer());
+    nav.addEventListener('focusout', (e) => {
+      if (!nav.contains(e.relatedTarget as Node | null)) fermer(0);
+    });
+    nav.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || nav.dataset.ouvert !== 'true') return;
+      const lien = onglets[actif]?.querySelector<HTMLElement>('.onglet-lien');
+      fermer(0);
+      lien?.focus();
+      // Le focus revient sur l'onglet, ce qui le rouvrirait : on referme juste après.
+      setTimeout(() => fermer(0));
+    });
+    // Un clic sur un lien du bandeau le referme (ancres de la même page).
+    nav.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('.groupe a, .groupe button')) fermer(0);
+    });
+    addEventListener('resize', placerRepere, { passive: true });
+
+    // Aperçu du projet survolé ou focalisé.
+    const apercus = [...nav.querySelectorAll<HTMLElement>('.apercus .apercu')];
+    nav.querySelectorAll<HTMLElement>('.projet-lien').forEach((a) => {
+      const montrer = () => apercus.forEach((img, k) => (img.dataset.actif = String(k === Number(a.dataset.apercu))));
+      a.addEventListener('pointerenter', montrer);
+      a.addEventListener('focus', montrer);
+    });
+
+    // « Vous êtes ici » : la section de l'accueil la plus visible.
+    const sections = [...document.querySelectorAll<HTMLElement>('[data-saut]')];
+    if (sections.length) {
+      const liens = new Map([...nav.querySelectorAll<HTMLElement>('.saut-lien')].map((a) => [a.dataset.sautId, a]));
+      const vus = new Map<string, number>();
+      const obs = new IntersectionObserver(
+        (entrees) => {
+          entrees.forEach((en) => vus.set(en.target.id, en.intersectionRatio));
+          let meilleur = '';
+          let max = 0;
+          vus.forEach((r, id) => {
+            if (r > max) [max, meilleur] = [r, id];
+          });
+          liens.forEach((a, id) => (a.dataset.ici = String(id === meilleur)));
+        },
+        { threshold: [0, 0.15, 0.35, 0.6, 0.85] },
+      );
+      sections.forEach((s) => obs.observe(s));
+    }
+  }
+</script>

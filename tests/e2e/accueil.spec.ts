@@ -5,7 +5,7 @@ test('héros : nom, disponibilité et poignée de main décorative', async ({ pa
   const h1 = page.locator('h1');
   await expect(h1).toContainText('Saber');
   await expect(h1).toContainText('ABBADI');
-  await expect(page.getByText('Disponible à partir de septembre 2027')).toBeVisible();
+  await expect(page.locator('#liaison').getByText('Disponible à partir de septembre 2027')).toBeVisible();
   const poignee = page.locator('.poignee');
   await expect(poignee).toContainText('SYN');
   await expect(poignee).toContainText('ACK');

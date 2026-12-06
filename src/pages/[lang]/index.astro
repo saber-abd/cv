@@ -11,22 +11,12 @@ import Competences from '../../components/accueil/Competences.astro';
 import LanguesInterets from '../../components/accueil/LanguesInterets.astro';
 import Contact from '../../components/accueil/Contact.astro';
 import { LANGS, type Lang } from '../../lib/path';
-import { t, type UiKey } from '../../i18n';
+import { SAUTS } from '../../data/sauts';
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
 }
 const lang = Astro.params.lang as Lang;
-// Les huit sauts de l'accueil, avec leur latence affichée par l'indicateur.
-const sauts: { id: string; cle: UiKey; ms: string }[] = [
-  { id: 'liaison', cle: 'section.heros', ms: '0.4' },
-  { id: 'profil', cle: 'section.profil', ms: '2.1' },
-  { id: 'parcours', cle: 'section.parcours', ms: '4.8' },
-  { id: 'alternance', cle: 'section.alternance', ms: '7.3' },
-  { id: 'projets', cle: 'section.projets', ms: '9.6' },
-  { id: 'competences', cle: 'section.competences', ms: '12.2' },
-  { id: 'langues', cle: 'section.langues', ms: '14.9' },
-  { id: 'contact', cle: 'section.contact', ms: '18.0' },
-];
+const sauts = SAUTS;
 ---
 <Base lang={lang} route="home">
   <Heros lang={lang} ms={sauts[0].ms} />

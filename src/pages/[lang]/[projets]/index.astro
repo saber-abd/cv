@@ -60,7 +60,10 @@ const types = [...new Set(projets.map((p) => p.data.type))];
 </style>
 
 <script>
+  import { gsap, Flip, MQ } from '../../../lib/motion/gsap';
+
   // Filtre par type : masque les cartes des autres types.
+  // Avec mouvement autorisé, Flip fait glisser les cartes restantes à leur place et efface les autres.
   const boutons = document.querySelectorAll<HTMLButtonElement>('.filtre');
   const cartes = document.querySelectorAll<HTMLElement>('.carte-projet');
   const compte = document.querySelector<HTMLElement>('.filtre-compte');
@@ -68,7 +71,26 @@ const types = [...new Set(projets.map((p) => p.data.type))];
     b.addEventListener('click', () => {
       const f = b.dataset.filtre;
       boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const anime = window.matchMedia(MQ.motion).matches;
+      const etat = anime ? Flip.getState(cartes) : null;
       cartes.forEach((c) => (c.hidden = f !== 'tous' && c.dataset.type !== f));
+      if (etat) {
+        Flip.killFlipsOf(cartes);
+        Flip.from(etat, {
+          duration: 0.6,
+          ease: 'power3.inOut',
+          absolute: true,
+          nested: true,
+          onEnter: (el) => gsap.fromTo(el, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }),
+          onLeave: (el) => gsap.to(el, { opacity: 0, duration: 0.3 }),
+          // Les ScrollTrigger éventuels se recalent après le changement de hauteur.
+          onComplete: () => {
+            // Une carte effacée doit revenir pleinement visible au prochain filtre.
+            cartes.forEach((c) => c.hidden && gsap.set(c, { clearProps: 'opacity,transform' }));
+            window.dispatchEvent(new Event('resize'));
+          },
+        });
+      }
       // Annonce le nombre de projets affichés aux lecteurs d'écran.
       const n = [...cartes].filter((c) => !c.hidden).length;
       if (compte) compte.textContent = (compte.dataset.modele ?? '').replace('{n}', String(n));

@@ -27,6 +27,25 @@ const { lang } = Astro.props;
     transform-origin: 0 50%;
     transform: scaleX(var(--p, 0));
   }
+  /* Navigateurs récents : la barre suit le défilement en CSS seul, sans JS. */
+  @supports (animation-timeline: scroll()) {
+    .barre-progression span {
+      transform: none;
+      animation-name: barre-lecture;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-duration: auto;
+      animation-timeline: scroll(root block);
+    }
+  }
+  @keyframes barre-lecture {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
   .indicateur-saut {
     display: none;
     position: fixed;
@@ -88,7 +107,8 @@ const { lang } = Astro.props;
     );
     sections.forEach((s) => io.observe(s));
   }
-  if (barre) {
+  // Repli JS seulement si le navigateur ne connaît pas animation-timeline.
+  if (barre && !CSS.supports('animation-timeline: scroll()')) {
     const maj = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
       barre.style.setProperty('--p', String(max > 0 ? scrollY / max : 0));
