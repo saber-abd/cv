@@ -41,8 +41,8 @@ const reperes = [
     <Picture
       src={photo}
       formats={['avif', 'webp']}
-      widths={[480, 800, 1254]}
-      sizes="(min-width: 768px) max(42vw, calc(100svh - 4rem)), 100vw"
+      widths={[480, 800, 1179]}
+      sizes="(min-width: 768px) max(42vw, calc((100svh - 4rem) * 0.74)), 100vw"
       alt={t(lang, 'profil.photoAlt')}
       class="heros-image"
       loading="eager"
@@ -90,7 +90,7 @@ const reperes = [
   @media (min-width: 768px) {
     .heros {
       grid-template-columns: minmax(0, 1fr) 42vw;
-      /* La photo est carrée : le cadre ne doit pas devenir plus étroit que le visage. */
+      /* Le cadre ne doit pas devenir plus étroit que le visage. */
       min-height: min(calc(100svh - var(--entete)), 58rem, 62vw);
     }
     .heros-texte {
