@@ -41,8 +41,8 @@ const reperes = [
     <Picture
       src={photo}
       formats={['avif', 'webp']}
-      widths={[480, 800, 1179]}
-      sizes="(min-width: 768px) 45vw, 100vw"
+      widths={[480, 800, 1254]}
+      sizes="(min-width: 768px) max(42vw, calc(100svh - 4rem)), 100vw"
       alt={t(lang, 'profil.photoAlt')}
       class="heros-image"
       loading="eager"
@@ -84,13 +84,14 @@ const reperes = [
     height: 100%;
     aspect-ratio: 1 / 1;
     object-fit: cover;
-    object-position: 50% 30%;
+    object-position: 50% 40%;
   }
   /* Tablette et ordinateur : la photo occupe tout le bord droit de l'écran, le texte reste sur la grille. */
   @media (min-width: 768px) {
     .heros {
       grid-template-columns: minmax(0, 1fr) 42vw;
-      min-height: min(calc(100svh - var(--entete)), 58rem);
+      /* La photo est carrée : le cadre ne doit pas devenir plus étroit que le visage. */
+      min-height: min(calc(100svh - var(--entete)), 58rem, 62vw);
     }
     .heros-texte {
       justify-content: center;
