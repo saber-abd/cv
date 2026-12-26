@@ -12,9 +12,6 @@ statut: termine
 terminal: java-rmi
 schema: java-rmi
 couvertureAlt: Schema dell’architettura, un client collegato in RMI a un server di autenticazione e a un server dei ticket, a sua volta collegato a PostgreSQL e a un server di supervisione.
-illustration:
-  src: ../../../assets/illustrations/file-tickets.jpg
-  alt: Una fila di ticket bianchi appesi in ordine a una barra, uno verde.
 ---
 
 ## Contesto

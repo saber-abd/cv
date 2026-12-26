@@ -12,9 +12,6 @@ statut: termine
 terminal: messagerie-python
 schema: messagerie-python
 couvertureAlt: Schema, un client collegato a un server SMTP e a un server POP3, che condividono caselle di posta salvate in file.
-illustration:
-  src: ../../../assets/illustrations/tri-courrier.jpg
-  alt: Una parete di caselle di smistamento in legno con delle buste, una verde.
 echange: smtp
 visuels:
   - src: ../../../assets/projets/messagerie-python/sequence-pop3.png
