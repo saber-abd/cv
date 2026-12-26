@@ -102,6 +102,50 @@ export const SCHEMAS: Record<string, SchemaProjet> = {
       it: 'Questi controlli girano su GitHub, senza accesso all’infrastruttura né segreti.',
     },
   },
+  'reservation-parcours': {
+    noeuds: [
+      { titre: { fr: 'Client', en: 'Customer', it: 'Cliente' }, detail: { fr: 'choisit une heure', en: 'picks a time', it: 'sceglie un’ora' }, large: [6, 173, 124, 74], etroite: [100, 6, 160, 66] },
+      { titre: { fr: 'Site', en: 'Website', it: 'Sito' }, detail: 'Cloudflare Workers', large: [168, 173, 140, 74], etroite: [100, 112, 160, 66] },
+      { titre: 'E-mail', detail: { fr: 'demande reçue', en: 'request received', it: 'richiesta ricevuta' }, pointille: true, large: [354, 40, 140, 74], etroite: [8, 430, 160, 66] },
+      { titre: 'PostgreSQL', detail: { fr: 'refuse les doublons', en: 'rejects overlaps', it: 'rifiuta i doppioni' }, large: [354, 173, 140, 74], etroite: [100, 218, 160, 66] },
+      { titre: { fr: 'Google Agenda', en: 'Google Calendar', it: 'Google Calendar' }, detail: { fr: 'copie ajoutée', en: 'copy of the booking', it: 'copia dell’evento' }, pointille: true, large: [354, 306, 140, 74], etroite: [192, 430, 160, 66] },
+      { titre: { fr: 'Tableau de bord', en: 'Dashboard', it: 'Dashboard' }, detail: { fr: 'confirme ou refuse', en: 'confirm or decline', it: 'conferma o rifiuta' }, large: [538, 173, 136, 74], etroite: [100, 324, 160, 66] },
+    ],
+    traits: [
+      { large: 'M130 210H168', etroite: 'M180 72V112' },
+      { large: 'M308 210H354', etroite: 'M180 178V218' },
+      { large: 'M494 210H538', etroite: 'M180 284V324' },
+      { large: 'M308 210H331V77H354', etroite: 'M100 145H50V430', pointille: true },
+      { large: 'M308 210H331V343H354', etroite: 'M260 145H310V430', pointille: true },
+    ],
+    note: {
+      fr: 'En pointillé, ce qui part une fois le rendez-vous enregistré : un échec à cet endroit ne fait pas perdre la réservation.',
+      en: 'Dashed lines show what goes out once the booking is saved: a failure there does not lose the booking.',
+      it: 'Le linee tratteggiate mostrano ciò che parte dopo la registrazione: un errore in quel punto non fa perdere la prenotazione.',
+    },
+  },
+  'droits-lignes': {
+    noeuds: [
+      { titre: { fr: 'Gérant, admin', en: 'Owner, admin', it: 'Titolare, admin' }, detail: { fr: 'lit, modifie, modère', en: 'read, edit, moderate', it: 'legge, scrive, modera' }, large: [6, 6, 184, 74], etroite: [4, 6, 166, 62] },
+      { titre: { fr: 'Employé', en: 'Employee', it: 'Dipendente' }, detail: { fr: 'lit et modifie', en: 'read and edit', it: 'legge e modifica' }, large: [6, 114, 184, 74], etroite: [190, 6, 166, 62] },
+      { titre: { fr: 'Compte de démo', en: 'Demo account', it: 'Account demo' }, detail: { fr: 'lecture seule', en: 'read only', it: 'sola lettura' }, large: [6, 222, 184, 74], etroite: [4, 88, 166, 62] },
+      { titre: { fr: 'Client', en: 'Customer', it: 'Cliente' }, detail: { fr: 'ses rendez-vous', en: 'their own bookings', it: 'i propri appuntamenti' }, large: [6, 330, 184, 74], etroite: [190, 88, 166, 62] },
+      { titre: { fr: 'Règles par ligne', en: 'Row-level rules', it: 'Regole per riga' }, detail: { fr: 'dans PostgreSQL', en: 'inside PostgreSQL', it: 'in PostgreSQL' }, large: [280, 168, 164, 74], etroite: [97, 206, 166, 62] },
+      { titre: { fr: 'Données', en: 'Data', it: 'Dati' }, detail: { fr: 'd’un établissement', en: 'of one business', it: 'di un’attività' }, large: [524, 168, 150, 74], etroite: [97, 318, 166, 62] },
+    ],
+    traits: [
+      { large: 'M190 43H235V205H280', etroite: 'M170 37H180V206' },
+      { large: 'M190 151H235V205H280', etroite: 'M190 37H180V206' },
+      { large: 'M190 259H235V205H280', etroite: 'M170 119H180V206' },
+      { large: 'M190 367H235V205H280', etroite: 'M190 119H180V206' },
+      { large: 'M444 205H524', etroite: 'M180 268V318' },
+    ],
+    note: {
+      fr: 'Un visiteur sans compte ne reçoit que les heures déjà prises, jamais le nom des clients.',
+      en: 'A visitor without an account only receives the hours already taken, never customer names.',
+      it: 'Un visitatore senza account riceve solo le ore già occupate, mai i nomi dei clienti.',
+    },
+  },
   'java-rmi': {
     noeuds: [
       { titre: { fr: 'Client', en: 'Client', it: 'Client' }, detail: { fr: 'console Java', en: 'Java console', it: 'console Java' }, large: [6, 173, 140, 74], etroite: [105, 6, 150, 66] },

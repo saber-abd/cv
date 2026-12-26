@@ -109,6 +109,7 @@ export const en: Record<UiKey, string> = {
   'projet.sommaire': 'On this page',
   'projet.illustration': 'Generated illustration, imaginary place.',
   'projet.schemas': 'Diagrams',
+  'projet.sequences': 'In motion',
   'projet.echange': 'Sending a message, step by step',
   'projet.echange.revoir': 'Replay the exchange',
   'projet.echange.client': 'Client',

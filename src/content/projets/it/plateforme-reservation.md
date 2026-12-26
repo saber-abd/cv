@@ -1,26 +1,53 @@
 ---
 titre: Piattaforma di prenotazione per professionisti indipendenti
-resume: La mia attività freelance, un sito vetrina con prenotazione online per artigiani e piccoli negozi, proposto in tre formule dimostrative.
+resume: La mia attività freelance, un sito vetrina con prenotazione online per artigiani e piccoli negozi, mostrato con tre demo complete.
 type: freelance
 annee: Dal 2026
-equipe: Unico sviluppatore
+equipe: In due, unico sviluppatore
 role: Progettazione, sviluppo, messa online
 duree: Da luglio 2026
-techno: [Astro, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Cloudflare Workers, Google Calendar API, GSAP, Playwright]
+techno: [Astro, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Cloudflare Workers, Google Calendar API, GSAP, Three.js, Playwright]
 ordre: 2
 statut: en-cours
-couverture: ../../../assets/projets/plateforme-reservation/dashboard.png
-couvertureAlt: Dashboard di un’officina immaginaria, con il prossimo appuntamento in grande, le prenotazioni della settimana e il fatturato.
+couverture: ../../../assets/projets/plateforme-reservation/aujourdhui.jpg
+couvertureAlt: Pagina « Oggi » di un salone immaginario, con la giornata su una scala oraria, il prossimo cliente in grande e una richiesta da confermare.
+film:
+  nom: film
+  affiche: ../../../assets/video/film.jpg
+  legende: Inizio del film di presentazione, in francese. I tre primi piani sono calcolati da script, con Blender.
+sequences:
+  - nom: pont
+    affiche: ../../../assets/video/pont.jpg
+    legende: L’officina. Si tiene premuto il pulsante, l’auto sale, la ruota si smonta e il preventivo si scrive.
+  - nom: panne
+    affiche: ../../../assets/video/panne.jpg
+    legende: Il tecnico. Si indica il guasto, il pezzo esce e appare il prezzo.
+  - nom: ciseaux
+    affiche: ../../../assets/video/ciseaux.jpg
+    legende: Il salone. Un colpo di forbici taglia la foto e passa alla fase successiva.
+schemas:
+  - nom: reservation-parcours
+    titre: Una prenotazione, dal telefono del cliente alla dashboard
+    alt: Il cliente sceglie un’ora sul sito, servito da Cloudflare Workers. PostgreSQL registra la richiesta e rifiuta i doppioni, poi il professionista la conferma o la rifiuta dalla dashboard. Un’e-mail e una copia in Google Calendar partono in seguito.
+  - nom: droits-lignes
+    titre: Chi può leggere e modificare cosa
+    alt: Titolare, dipendente, account demo e cliente passano tutti dalle regole a livello di riga di PostgreSQL prima di raggiungere i dati di un’attività.
 visuels:
-  - src: ../../../assets/projets/plateforme-reservation/standard.png
-    alt: Demo per un tecnico informatico, home page chiara con la foto di una scheda elettronica.
-    legende: La formula più semplice, per un tecnico informatico, senza database.
-  - src: ../../../assets/projets/plateforme-reservation/premium.png
-    alt: Demo per un’officina auto, home page scura con un grande titolo rosso e bianco.
-    legende: Un’officina, con area clienti e dashboard.
-  - src: ../../../assets/projets/plateforme-reservation/diamant.png
-    alt: Demo per un salone di parrucchiere, home page editoriale nei toni avorio e terracotta.
-    legende: Un salone di parrucchiere, con ruoli del personale e messaggistica.
+  - src: ../../../assets/projets/plateforme-reservation/essai.jpg
+    alt: Un telefono indica che la prenotazione è fatta e, accanto, l’agenda dell’officina mostra il nuovo appuntamento delle 14.
+    legende: La prenotazione da provare nella home page. Il visitatore prenota a sinistra, l’agenda del professionista si riempie a destra.
+  - src: ../../../assets/projets/plateforme-reservation/permissions.jpg
+    alt: Tabella dei permessi del salone, con ciò che amministratore, dipendente e account demo possono fare in ogni scheda.
+    legende: I diritti di ogni ruolo, spiegati al titolare.
+  - src: ../../../assets/projets/plateforme-reservation/statistiques.jpg
+    alt: Statistiche del salone immaginario su tre mesi, con il fatturato giornaliero a barre.
+    legende: Le statistiche su un periodo scelto.
+  - src: ../../../assets/projets/plateforme-reservation/espace-client.jpg
+    alt: Area clienti dell’officina, con il prossimo appuntamento da modificare o annullare e lo storico.
+    legende: L’area del cliente, che sposta o annulla da solo il proprio appuntamento.
+  - src: ../../../assets/projets/plateforme-reservation/theme-fonce.jpg
+    alt: Dashboard dell’officina con il tema scuro.
+    legende: La stessa dashboard con il tema scuro.
 lienExterne:
   libelle: Vedi le demo online
   url: https://reservation-platform.demonstration-pro.workers.dev/
@@ -28,18 +55,49 @@ lienExterne:
 
 ## Contesto
 
-Molti piccoli professionisti (tecnici, officine, parrucchieri) prendono ancora gli appuntamenti al telefono. Ho voluto proporre loro un sito che presenti la loro attività e prenda le prenotazioni al posto loro, con costi di hosting vicini allo zero. Per mostrare ciò che propongo ho costruito tre demo complete, una per formula, ognuna con un mestiere immaginario.
+Molti piccoli professionisti (tecnici, officine, parrucchieri) prendono ancora gli appuntamenti al telefono, spesso con le mani occupate. Ho voluto proporre loro un sito che presenti la loro attività e prenda le prenotazioni al posto loro. Siamo in due: io costruisco lo strumento, l’altra persona segue il rapporto con i clienti.
+
+Per mostrare ciò che proponiamo ho costruito tre demo complete, ognuna con un mestiere immaginario. Tutti i dati visibili qui sono inventati.
 
 ## Cosa ho fatto
 
-Tutto, dallo schema del database alla messa online:
+- **La formula più semplice** (un tecnico) non ha account clienti: le richieste arrivano direttamente nel calendario Google del professionista.
+- **La seconda** (un’officina) si basa su PostgreSQL con Supabase: account clienti, area clienti, dashboard, statistiche, programma fedeltà e messaggistica.
+- **La più completa** (un salone) mostra ciò che si può disegnare attorno a un mestiere. Aggiunge un gruppo di lavoro con ruoli, la moderazione degli account e la copia degli appuntamenti in Google Calendar.
+- **La dashboard** ha la stessa struttura ovunque, con i colori di ogni mestiere. Si apre sulla giornata: la scala oraria, il prossimo cliente, le richieste da confermare.
 
-- **la formula più semplice** funziona senza database: i contenuti stanno in un file di configurazione e le prenotazioni arrivano direttamente nel calendario Google del professionista;
-- **le altre due** si basano su PostgreSQL (Supabase): account clienti, area clienti, dashboard per il professionista, programma fedeltà, messaggistica tra cliente e professionista;
-- **la più completa** aggiunge i ruoli del personale (amministratore, dipendente, account demo in sola lettura), con permessi applicati nel database tramite regole di sicurezza a livello di riga, non solo nell’interfaccia;
-- il sito è servito da Cloudflare Workers, le e-mail partono tramite EmailJS e una suite di **167 test Playwright** controlla pagine e dashboard prima di ogni rilascio.
+Lavoro con agenti IA che inquadro con file di contesto, regole scritte e test: è anche un campo di allenamento per questo modo di lavorare.
 
-Lavoro con agenti IA che inquadro con file di contesto, regole scritte e questi test: è anche un campo di allenamento per questo modo di lavorare.
+## Due clienti, un solo orario
+
+Se due persone prenotano la stessa ora nello stesso momento, controllare nell’interfaccia non basta. Decide il database, con un vincolo che vieta a due appuntamenti attivi dello stesso professionista di sovrapporsi:
+
+```sql
+ALTER TABLE public.appointments
+  ADD CONSTRAINT appointments_no_overlap
+  EXCLUDE USING gist (
+    professional_id WITH =,
+    tstzrange(start_time, end_time) WITH &&
+  ) WHERE (status IN ('pending', 'confirmed'));
+```
+
+La seconda richiesta viene rifiutata e il cliente sceglie un’altra ora.
+
+## Rileggere le mie regole di accesso
+
+I permessi sono applicati nel database, con regole a livello di riga. A dicembre 2026 una rilettura completa ha mostrato che le mie regole lasciavano passare troppo: un account qualsiasi poteva dichiararsi professionista e poi leggere le schede dei clienti di una demo. Una quindicesima migrazione ha chiuso questo accesso, eliminato le regole doppie e tolto diritti inutili. Ho poi verificato che lo stesso tentativo fosse rifiutato.
+
+Ne ho tratto un’abitudine: quando esistono due regole per la stessa azione, PostgreSQL applica la più permissiva.
+
+## Mantenere la qualità quando il sito cresce
+
+- **295 test Playwright** al 26 dicembre 2026: pagine pubbliche, dashboard con un database simulato, prenotazione, gesti delle demo e contrasto dei testi nei due temi.
+- **Animazioni misurate.** La home page era scesa a 3 o 4 immagini al secondo su una macchina senza scheda grafica. Ho sostituito una scena 3D con del CSS e tolto gli effetti che ridisegnavano tutta la pagina: almeno 46 immagini al secondo in seguito.
+- **Il 3D solo quando ha un senso**: mai sul telefono, mai se il visitatore chiede meno movimento. Un’immagine fissa lo sostituisce.
+
+## Cosa resta da fare
+
+I promemoria via e-mail o SMS e il pagamento di un acconto non sono ancora sviluppati. Lo spostamento e l’annullamento in Google Calendar sono testati con un calendario simulato, non ancora con uno vero.
 
 ## Cosa ne ho ricavato
 

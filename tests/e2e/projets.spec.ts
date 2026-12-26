@@ -57,3 +57,18 @@ test('le sommaire mène aux parties de la page projet', async ({ page }) => {
   await expect(page.locator('#titre-visuels')).toBeInViewport();
   await expect(liens.nth(4)).toHaveAttribute('aria-current', 'location');
 });
+
+test('projet de réservation : les vidéos se chargent à l’approche et la pause tient', async ({ page }) => {
+  await page.goto('fr/projets/plateforme-reservation/');
+  const videos = page.locator('video[data-sequence]');
+  await expect(videos).toHaveCount(4);
+  const pont = page.locator('video[data-sequence$="/pont"]');
+  await expect(pont).not.toHaveAttribute('src', /./);
+  await pont.evaluate((v) => v.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await expect(pont).toHaveAttribute('src', /\/cv\/video\/pont\.mp4$/);
+  await page.locator('.cadre-video', { has: pont }).getByRole('button').evaluate((b: HTMLButtonElement) => {
+    b.hidden = false;
+    b.click();
+  });
+  await expect.poll(() => pont.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});

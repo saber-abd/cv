@@ -14,7 +14,7 @@ const TAILLES: [string, number, number][] = [
   ['ordinateur', 1440, 900],
   ['grand écran', 1920, 1080],
 ];
-const PAGES = ['fr/', 'en/', 'it/', 'fr/projets/', 'fr/projets/infra-securisee/', 'it/progetti/java-rmi/', 'en/projects/messagerie-python/', 'fr/projets/plateforme-reservation/', 'it/in-breve/', 'fr/nexistepas/'];
+const PAGES = ['fr/', 'en/', 'it/', 'fr/projets/', 'fr/projets/infra-securisee/', 'it/progetti/java-rmi/', 'en/projects/messagerie-python/', 'fr/projets/plateforme-reservation/', 'en/projects/plateforme-reservation/', 'it/progetti/plateforme-reservation/', 'it/in-breve/', 'fr/nexistepas/'];
 
 for (const [nom, width, height] of TAILLES) {
   test(`${nom} (${width} x ${height}) : rien ne dépasse, rien n’est coupé`, async ({ page }) => {
