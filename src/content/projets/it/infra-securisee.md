@@ -11,9 +11,6 @@ ordre: 1
 statut: en-cours
 schema: infra-securisee
 couvertureAlt: Schema della catena di deployment, dal repository Git a due piattaforme di virtualizzazione, poi Ansible che applica la stessa configurazione ovunque.
-illustration:
-  src: ../../../assets/illustrations/salle-reseau.jpg
-  alt: "Una piccola sala di rete: un rack con cavi verdi, un tavolo e un portatile chiuso."
 schemas:
   - nom: supervision
     titre: Il monitoraggio, dalla macchina al ticket

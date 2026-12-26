@@ -24,9 +24,7 @@ const projets = defineCollection({
       couvertureAlt: z.string(),
       visuels: z.array(z.object({ src: image(), alt: z.string(), legende: z.string() })).default([]),
       terminal: z.string().optional(),
-      /** Photo d'illustration, signalée comme telle sous l'image. */
-      illustration: z.object({ src: image(), alt: z.string() }).optional(),
-      /** Vidéo en tête du texte (public/video/), à la place d'une photo d'illustration. */
+      /** Vidéo en tête du texte (public/video/). */
       film: z.object({ nom: z.string(), affiche: image(), legende: z.string() }).optional(),
       /** Courtes vidéos muettes : les gestes d'une démo, par exemple. */
       sequences: z.array(z.object({ nom: z.string(), affiche: image(), legende: z.string() })).default([]),

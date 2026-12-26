@@ -106,7 +106,6 @@ export const fr = {
   'liaison.relief': 'Relief',
   'competences.intro': 'Ouvrez une compétence pour voir où je l’ai utilisée.',
   'projet.sommaire': 'Sur cette page',
-  'projet.illustration': 'Image d’illustration générée, lieu imaginaire.',
   'projet.schemas': 'Schémas',
   'projet.sequences': 'En mouvement',
   'projet.echange': 'Un message envoyé, étape par étape',

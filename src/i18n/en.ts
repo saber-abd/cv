@@ -107,7 +107,6 @@ export const en: Record<UiKey, string> = {
   'liaison.relief': 'Terrain',
   'competences.intro': 'Open a skill to see where I used it.',
   'projet.sommaire': 'On this page',
-  'projet.illustration': 'Generated illustration, imaginary place.',
   'projet.schemas': 'Diagrams',
   'projet.sequences': 'In motion',
   'projet.echange': 'Sending a message, step by step',

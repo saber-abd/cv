@@ -11,9 +11,6 @@ ordre: 1
 statut: en-cours
 schema: infra-securisee
 couvertureAlt: Deployment chain diagram, from the Git repository to two virtualisation platforms, then Ansible applying the same configuration everywhere.
-illustration:
-  src: ../../../assets/illustrations/salle-reseau.jpg
-  alt: "A small network room: a rack with green cables, a table and a closed laptop."
 schemas:
   - nom: supervision
     titre: Monitoring, from the machine to the ticket

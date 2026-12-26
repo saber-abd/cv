@@ -12,9 +12,6 @@ statut: termine
 terminal: java-rmi
 schema: java-rmi
 couvertureAlt: Schéma de l’architecture, un client relié en RMI à un serveur d’authentification et à un serveur de tickets, lui-même relié à PostgreSQL et à un serveur de supervision.
-illustration:
-  src: ../../../assets/illustrations/file-tickets.jpg
-  alt: Une rangée de tickets vierges accrochés dans l’ordre à une barre, dont un vert.
 ---
 
 ## Contexte
