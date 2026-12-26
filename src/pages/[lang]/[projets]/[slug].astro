@@ -63,7 +63,7 @@ const entrees = sommaire(headings, [
       </dl>
     </header>
 
-    <div class="conteneur mt-12">
+    <div class="couverture conteneur mt-12">
       {d.schema ? (
         <div class="cadre-schema"><Schema lang={lang} nom={d.schema} alt={d.couvertureAlt} avecNote /></div>
       ) : (
@@ -151,6 +151,9 @@ const entrees = sommaire(headings, [
 </script>
 
 <style>
+  .couverture {
+    view-transition-name: couverture;
+  }
   .cadre-schema {
     padding: clamp(0.75rem, 3vw, 3rem);
     border-radius: 4px;

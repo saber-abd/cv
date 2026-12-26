@@ -113,4 +113,9 @@ export const it: Record<UiKey, string> = {
   'bref.experience': 'Esperienza',
   'bref.formation': 'Formazione',
   'bref.interets': 'Interessi',
+  'projets.lire': 'Leggi il progetto',
+  'video.pause': 'Metti in pausa il video',
+  'video.lire': 'Avvia il video',
+  'video.relais': 'Un ponte radio: ogni antenna punta al ponte successivo, a vista diretta. Video illustrativo.',
+  'video.baie': 'Un armadio di rete. Video illustrativo.',
 };

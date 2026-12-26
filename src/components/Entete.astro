@@ -1,6 +1,8 @@
 ---
 import SelecteurLangue from './SelecteurLangue.astro';
 import BasculeTheme from './BasculeTheme.astro';
+import Bandeau from './Bandeau.astro';
+import { getProjets } from '../lib/projets';
 import { localizedPath, type Lang, type RouteKey } from '../lib/path';
 import { t } from '../i18n';
 
@@ -11,13 +13,14 @@ interface Props {
 }
 const { lang, route, slug } = Astro.props;
 const accueil = localizedPath(lang, 'home');
-// `section` : repérée pendant la lecture de l'accueil. Sur une page projet, « Projets » est marqué d'office.
+const projets = await getProjets(lang);
+// Menu plein écran (téléphone, tablette). Sur grand écran, c'est Bandeau.astro.
 const liens = [
-  { libelle: t(lang, 'nav.alternance'), href: `${accueil}#alternance`, section: 'alternance' },
-  { libelle: t(lang, 'nav.projets'), href: localizedPath(lang, 'projects'), section: 'projets', ici: route === 'projects' || route === 'project' },
-  { libelle: t(lang, 'nav.competences'), href: `${accueil}#competences`, section: 'competences' },
-  { libelle: t(lang, 'nav.parcours'), href: `${accueil}#parcours`, section: 'parcours' },
-  { libelle: t(lang, 'nav.contact'), href: `${accueil}#contact`, section: 'contact' },
+  { libelle: t(lang, 'nav.alternance'), href: `${accueil}#alternance` },
+  { libelle: t(lang, 'nav.projets'), href: localizedPath(lang, 'projects'), ici: route === 'projects' || route === 'project', sous: projets },
+  { libelle: t(lang, 'nav.competences'), href: `${accueil}#competences` },
+  { libelle: t(lang, 'nav.parcours'), href: `${accueil}#parcours` },
+  { libelle: t(lang, 'nav.contact'), href: `${accueil}#contact` },
   { libelle: t(lang, 'nav.enBref'), href: localizedPath(lang, 'summary'), ici: route === 'summary' },
 ];
 ---
@@ -25,9 +28,7 @@ const liens = [
   <div class="conteneur flex h-16 items-center justify-between gap-4">
     <a href={accueil} class="flex min-h-11 items-center font-semibold tracking-tight whitespace-nowrap no-underline" aria-label={`Saber ABBADI, ${t(lang, 'nav.accueil')}`}>Saber ABBADI</a>
 
-    <nav aria-label={t(lang, 'nav.menu')} class="liens hidden items-center gap-6 text-[0.9375rem] lg:flex">
-      {liens.map((l) => <a class="lien-nav" href={l.href} data-section={l.section} aria-current={l.ici ? 'page' : undefined}>{l.libelle}</a>)}
-    </nav>
+    <Bandeau lang={lang} route={route} slug={slug} />
 
     <div class="flex items-center">
       <div class="hidden sm:block"><SelecteurLangue lang={lang} route={route} slug={slug} /></div>
@@ -46,28 +47,23 @@ const liens = [
     <button type="button" class="fermer-menu min-h-11 px-3 font-medium">{t(lang, 'nav.fermer')}</button>
   </div>
   <nav class="conteneur" aria-label={t(lang, 'nav.menu')}>
-    {liens.map((l) => <a class="lien-menu" href={l.href} aria-current={l.ici ? 'page' : undefined}>{l.libelle}</a>)}
+    {liens.map((l, i) => (
+      <div class="entree" style={`--k:${i}`}>
+        <a class="lien-menu" href={l.href} aria-current={l.ici ? 'page' : undefined}>{l.libelle}</a>
+        {l.sous && (
+          <ul class="sous-menu">
+            {l.sous.map((p) => (
+              <li><a href={localizedPath(lang, 'project', p.slug)} aria-current={p.slug === slug ? 'page' : undefined}>{p.data.titre}</a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))}
   </nav>
   <div class="conteneur pt-6 pb-10"><SelecteurLangue lang={lang} route={route} slug={slug} /></div>
 </dialog>
 
 <style>
-  .lien-nav {
-    padding-block: 0.6rem;
-    color: var(--muted);
-    text-decoration: none;
-    box-shadow: inset 0 0 0 var(--accent);
-    transition:
-      color 0.2s,
-      box-shadow 0.2s;
-  }
-  .lien-nav:hover {
-    color: var(--fg);
-  }
-  .lien-nav[aria-current] {
-    color: var(--fg);
-    box-shadow: inset 0 -2px 0 var(--accent);
-  }
   .menu {
     position: fixed;
     inset: 0;
@@ -80,10 +76,12 @@ const liens = [
     background: var(--bg);
     color: var(--fg);
   }
+  .entree {
+    border-top: 1px solid var(--line);
+  }
   .lien-menu {
     display: block;
     padding-block: 0.8rem;
-    border-top: 1px solid var(--line);
     font-size: clamp(1.4rem, 6vw, 2rem);
     font-weight: 600;
     letter-spacing: -0.025em;
@@ -91,6 +89,46 @@ const liens = [
   }
   .lien-menu[aria-current] {
     color: var(--accent);
+  }
+  .sous-menu {
+    margin: 0 0 1rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent);
+  }
+  .sous-menu a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-block: 0.35rem;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .sous-menu a[aria-current] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  /* Le menu se déroule depuis l'en-tête, puis ses lignes arrivent l'une après l'autre. */
+  @media (prefers-reduced-motion: no-preference) {
+    .menu[open] {
+      animation: derouler 0.45s var(--entree-sortie);
+    }
+    .menu[open] .entree {
+      animation: arriver 0.45s var(--sortie) calc(0.12s + var(--k) * 0.045s) backwards;
+    }
+  }
+  @keyframes derouler {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes arriver {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
   }
   /* Sans JavaScript le menu ne peut pas s'ouvrir : le pied de page garde tous les liens. */
   :global(html:not(.js)) :is(.ouvrir-menu, .ouvrir-palette) {

@@ -113,4 +113,9 @@ export const en: Record<UiKey, string> = {
   'bref.experience': 'Experience',
   'bref.formation': 'Education',
   'bref.interets': 'Interests',
+  'projets.lire': 'Read the project',
+  'video.pause': 'Pause the video',
+  'video.lire': 'Play the video',
+  'video.relais': 'A microwave relay: each antenna points at the next relay, in line of sight. Illustrative video.',
+  'video.baie': 'A network rack. Illustrative video.',
 };

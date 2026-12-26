@@ -27,8 +27,9 @@ for (const [nom, width, height] of TAILLES) {
         const nom = (e: Element) => `${e.tagName}.${e.getAttribute('class') ?? ''} « ${(e.textContent ?? '').trim().slice(0, 30)} »`;
         const visibles = [...document.querySelectorAll('header *, main *, footer *')].filter((e) => {
           const r = e.getBoundingClientRect();
+          // Les crêtes du décor débordent exprès : leur SVG les coupe, et lui est bien mesuré.
           // Les blocs de code défilent dans leur cadre ; les textes réservés aux lecteurs d'écran sont hors champ exprès.
-          return r.width > 1 && r.height > 1 && !e.closest('pre code, .sr-only, .evitement');
+          return r.width > 1 && r.height > 1 && !e.closest('pre code, .sr-only, .evitement, .crete');
         });
         const depasse = visibles.filter((e) => {
           const r = e.getBoundingClientRect();
@@ -63,8 +64,8 @@ test('téléphone : boutons et liens principaux font au moins 44 px de haut', as
 test('téléphone : le schéma garde un texte lisible (11 px au moins)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('fr/projets/infra-securisee/');
-  const taille = await page.locator('.schema .forme-etroite').evaluate((s) => (14 * s.getBoundingClientRect().width) / (s as unknown as SVGSVGElement).viewBox.baseVal.width);
-  await expect(page.locator('.schema .forme-large')).toBeHidden();
+  const taille = await page.locator('main .schema .forme-etroite').evaluate((s) => (14 * s.getBoundingClientRect().width) / (s as unknown as SVGSVGElement).viewBox.baseVal.width);
+  await expect(page.locator('main .schema .forme-large')).toBeHidden();
   expect(taille).toBeGreaterThanOrEqual(11);
 });
 

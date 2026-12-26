@@ -1,0 +1,500 @@
+---
+import { Picture } from 'astro:assets';
+import Schema from './projets/Schema.astro';
+import { getProjets } from '../lib/projets';
+import { localizedPath, type Lang, type RouteKey } from '../lib/path';
+import { t, type UiKey } from '../i18n';
+import { LINKEDIN, pdfPour } from '../data/contact';
+import { getCv } from '../data';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  slug?: string;
+}
+const { lang, route, slug } = Astro.props;
+const accueil = localizedPath(lang, 'home');
+const projets = await getProjets(lang);
+const cv = getCv(lang);
+const etapes = [...cv.etapes].reverse();
+// Sur une page projet, l'aperçu montre d'abord le projet courant.
+const apercuInitial = Math.max(0, projets.findIndex((p) => route === 'project' && p.slug === slug));
+const competences = [
+  { cle: 'pratique', titre: t(lang, 'competences.pratique'), liste: cv.competences.pratique },
+  { cle: 'notions', titre: t(lang, 'competences.notions'), liste: cv.competences.notions },
+];
+---
+<!--
+  Bandeau de navigation (1024 px et plus). Chaque onglet est un vrai lien ; au survol ou au focus clavier,
+  une bande pleine largeur se déroule sous l'en-tête et montre le contenu de l'onglet.
+  Déroulé par clip-path piloté par --h (hauteur mesurée, animée grâce à @property).
+  Sans JavaScript : de simples liens, les groupes ne s'affichent pas.
+-->
+<nav class="bandeau liens hidden lg:block" aria-label={t(lang, 'nav.menu')} data-ouvert="false">
+  <ul class="flex">
+    <li class="onglet">
+      <a class="lien-nav" href={`${accueil}#alternance`} data-section="alternance" data-groupe>{t(lang, 'nav.alternance')}</a>
+      <div class="groupe">
+        <div class="groupe-corps conteneur deux-parts">
+          <div class="ligne">
+            <p class="accroche">{cv.alternance.poste}</p>
+            <p class="mt-3 text-muted">{cv.alternance.lieu}</p>
+            <p class="text-muted">{cv.alternance.dates}</p>
+          </div>
+          <ul class="liste">
+            {cv.alternance.volets.map((v, i) => <li class="ligne"><a class="lien-groupe" href={`${accueil}#volet-${i + 1}`}>{v.titre}</a></li>)}
+            <li class="ligne"><a class="lien-groupe" href={`${accueil}#liaison`}>{t(lang, 'liaison.titre')}</a></li>
+          </ul>
+        </div>
+      </div>
+    </li>
+
+    <li class="onglet">
+      <a class="lien-nav" href={localizedPath(lang, 'projects')} data-section="projets" data-groupe aria-current={route === 'projects' || route === 'project' ? 'page' : undefined}>{t(lang, 'nav.projets')}</a>
+      <div class="groupe">
+        <div class="groupe-corps conteneur groupe-projets">
+          <ul class="liste">
+            {projets.map((p, i) => (
+              <li class="ligne">
+                <a href={localizedPath(lang, 'project', p.slug)} class="lien-groupe projet-lien" data-apercu={i} aria-current={route === 'project' && slug === p.slug ? 'page' : undefined}>
+                  <span>
+                    {p.data.titre}
+                    <span class="projet-meta">{t(lang, `projets.type.${p.data.type}` as UiKey)}, {p.data.annee}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+            <li class="ligne"><a href={localizedPath(lang, 'projects')} class="lien-groupe text-accent">{t(lang, 'projets.voirTous')}</a></li>
+          </ul>
+          <div class="apercus" aria-hidden="true">
+            {projets.map((p, i) => (
+              <div class="apercu" data-actif={i === apercuInitial ? 'true' : 'false'}>
+                {p.data.schema ? (
+                  <Schema lang={lang} nom={p.data.schema} alt="" fige />
+                ) : (
+                  <Picture src={p.data.couverture!} formats={['avif', 'webp']} widths={[480, 900]} sizes="34rem" alt="" class="apercu-image" loading="lazy" decoding="async" />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li class="onglet">
+      <a class="lien-nav" href={`${accueil}#competences`} data-section="competences" data-groupe>{t(lang, 'nav.competences')}</a>
+      <div class="groupe">
+        <div class="groupe-corps conteneur deux-colonnes">
+          {competences.map((g) => (
+            <div>
+              <p class="ligne font-medium text-muted">{g.titre}</p>
+              <ul class="noms mt-3">
+                {g.liste.map((c, i) => <li class="ligne"><a class="lien-nom" href={`${accueil}#competence-${g.cle}-${i + 1}`}>{c.nom}</a></li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </li>
+
+    <li class="onglet">
+      <a class="lien-nav" href={`${accueil}#parcours`} data-section="parcours" data-groupe>{t(lang, 'nav.parcours')}</a>
+      <div class="groupe">
+        <ol class="groupe-corps conteneur frise">
+          {etapes.map((e, i) => (
+            <li class="ligne">
+              <a class:list={['frise-lien', e.statut === 'en-cours' && 'frise-ici']} href={`${accueil}#etape-${i + 1}`}>
+                <span class="frise-annee">{e.annee}</span>
+                <span class="mt-1 block font-medium">{e.titre}</span>
+                <span class="mt-1 block text-[0.9375rem] text-muted">{e.lieu}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </li>
+
+    <li class="onglet">
+      <a class="lien-nav" href={`${accueil}#contact`} data-section="contact" data-groupe>{t(lang, 'nav.contact')}</a>
+      <div class="groupe">
+        <div class="groupe-corps conteneur deux-parts">
+          <p class="accroche ligne">{cv.dispo}</p>
+          <ul class="liste">
+            <li class="ligne"><a class="lien-groupe" href={`${accueil}#contact`}>{t(lang, 'contact.titre')}</a></li>
+            <li class="ligne"><a class="lien-groupe" href={LINKEDIN} rel="noopener">{t(lang, 'contact.linkedin')}</a></li>
+            <li class="ligne"><a class="lien-groupe" href={pdfPour(lang)} download data-astro-prefetch="false">{t(lang, 'contact.cv')}</a></li>
+          </ul>
+        </div>
+      </div>
+    </li>
+
+    <li class="onglet">
+      <a class="lien-nav" href={localizedPath(lang, 'summary')} aria-current={route === 'summary' ? 'page' : undefined}>{t(lang, 'nav.enBref')}</a>
+    </li>
+  </ul>
+  <div class="voile" aria-hidden="true"></div>
+  <div class="toile" aria-hidden="true"></div>
+</nav>
+
+<style>
+  @property --h {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  /* La cible du survol occupe toute la hauteur de l'en-tête : la souris descend sans trou vers la bande. */
+  .lien-nav {
+    display: flex;
+    align-items: center;
+    height: var(--entete);
+    padding-inline: 0.8rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+    text-decoration: none;
+    background: linear-gradient(var(--accent), var(--accent)) 50% 100% / 0 2px no-repeat;
+    transition:
+      color 0.2s,
+      background-size 0.35s var(--sortie);
+  }
+  .lien-nav:hover,
+  .lien-nav[aria-current],
+  .onglet[data-actif='true'] .lien-nav {
+    color: var(--fg);
+  }
+  .lien-nav[aria-current],
+  .onglet[data-actif='true'] .lien-nav {
+    background-size: calc(100% - 1.6rem) 2px;
+  }
+
+  .groupe,
+  .toile,
+  .voile {
+    display: none;
+  }
+  :global(.js) .bandeau {
+    transition: --h 0.45s var(--entree-sortie);
+  }
+  :global(.js) .bandeau[data-ouvert='false'] {
+    --h: 0px !important;
+  }
+  :global(.js) :is(.groupe, .toile, .voile) {
+    display: block;
+    position: fixed;
+    inset: var(--entete) 0 auto;
+  }
+  :global(.js) .voile {
+    bottom: 0;
+    background: var(--fg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s;
+  }
+  :global([data-theme='dark']) .voile {
+    background: #000;
+  }
+  :global(.js) .bandeau[data-ouvert='true'] .voile {
+    opacity: 0.28;
+  }
+  :global(.js) .toile {
+    z-index: 1;
+    height: 40rem;
+    background: var(--bg);
+    clip-path: inset(0 0 calc(40rem - var(--h)) 0);
+    pointer-events: none;
+  }
+  :global(.js) .bandeau[data-ouvert='true'] .toile {
+    pointer-events: auto;
+  }
+  :global(.js) .groupe {
+    z-index: 2;
+    max-height: calc(100svh - var(--entete));
+    overflow-y: auto;
+    visibility: hidden;
+    opacity: 0;
+    clip-path: inset(0 0 calc(100% - var(--h)) 0);
+    /* Le groupe glisse dans le sens où va la souris d'un onglet à l'autre. */
+    translate: calc(var(--sens, 0) * 2.5rem) 0;
+    transition:
+      opacity 0.2s,
+      translate 0.4s var(--sortie),
+      visibility 0s linear 0.4s;
+  }
+  :global(.js) .bandeau[data-ouvert='true'] .onglet[data-actif='true'] .groupe {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.3s 0.06s,
+      translate 0.45s var(--sortie),
+      visibility 0s;
+  }
+  :global(.js) .bandeau[data-ouvert='true'] .onglet[data-sortant='true'] .groupe {
+    translate: calc(var(--sens, 0) * -2.5rem) 0;
+  }
+
+  .groupe-corps {
+    padding-block: 2rem 2.5rem;
+  }
+  .deux-parts,
+  .groupe-projets {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+  }
+  .groupe-projets {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 3rem;
+  }
+  .accroche {
+    max-width: 22ch;
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .lien-groupe {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      padding-left 0.3s var(--sortie);
+  }
+  .lien-groupe::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 25%;
+    width: 3px;
+    height: 50%;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.3s var(--sortie);
+  }
+  .lien-groupe:is(:hover, :focus-visible, [aria-current='page']) {
+    padding-left: 1rem;
+  }
+  .lien-groupe:is(:hover, :focus-visible, [aria-current='page'])::before {
+    transform: none;
+  }
+  .projet-meta {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  /* Aperçu : le projet survolé recouvre le précédent de droite à gauche. */
+  .apercus {
+    position: relative;
+    align-self: start;
+    aspect-ratio: 16 / 10;
+    max-height: 24rem;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-2);
+  }
+  .apercu {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: center;
+    padding: 1rem;
+    background: var(--bg-2);
+    clip-path: inset(0 0 0 100%);
+    transition: clip-path 0.5s var(--entree-sortie);
+  }
+  .apercu[data-actif='true'] {
+    z-index: 1;
+    clip-path: inset(0);
+  }
+  .apercu :global(.apercu-image) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .deux-colonnes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem;
+  }
+  .noms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .lien-nom {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    line-height: 1.25;
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  .lien-nom:hover {
+    border-color: var(--accent);
+    background: var(--bg-2);
+  }
+
+  .frise {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .frise-lien {
+    position: relative;
+    display: block;
+    height: 100%;
+    padding: 1.5rem 1.25rem 0.25rem 0;
+    border-top: 2px solid var(--line);
+    line-height: 1.3;
+    text-decoration: none;
+    transition: border-color 0.25s;
+  }
+  .frise-lien::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -7px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+    transition: background-color 0.25s;
+  }
+  .frise-ici::before,
+  .frise-lien:is(:hover, :focus-visible)::before {
+    background: var(--accent);
+  }
+  .frise-lien:is(:hover, :focus-visible) {
+    border-color: var(--accent);
+  }
+  .frise-annee {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* Les lignes du groupe ouvert arrivent l'une après l'autre. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .groupe .ligne {
+      opacity: 0;
+      transform: translateY(0.6rem);
+      transition:
+        opacity 0.3s,
+        transform 0.4s var(--sortie);
+    }
+    :global(.js) .bandeau[data-ouvert='true'] .onglet[data-actif='true'] .ligne {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(0.05s + var(--k, 0) * 0.025s);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) :is(.bandeau, .groupe, .voile),
+    .apercu,
+    .lien-groupe {
+      transition: none !important;
+    }
+    :global(.js) .groupe {
+      translate: none !important;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.bandeau');
+  if (nav) {
+    const onglets = [...nav.querySelectorAll<HTMLElement>('.onglet')];
+    let actif = -1;
+    let minuterie = 0;
+    const lien = (i: number) => onglets[i].querySelector<HTMLAnchorElement>('.lien-nav')!;
+    const ouvert = () => nav.dataset.ouvert === 'true';
+
+    nav.querySelectorAll('.groupe').forEach((g) => g.querySelectorAll<HTMLElement>('.ligne').forEach((l, k) => l.style.setProperty('--k', String(Math.min(k, 14)))));
+
+    const fermer = (delai = 0) => {
+      clearTimeout(minuterie);
+      const faire = () => {
+        nav.dataset.ouvert = 'false';
+        if (actif >= 0) lien(actif).setAttribute('aria-expanded', 'false');
+        onglets.forEach((o) => (o.dataset.actif = o.dataset.sortant = 'false'));
+        actif = -1;
+      };
+      if (delai) minuterie = window.setTimeout(faire, delai);
+      else faire();
+    };
+    const ouvrir = (i: number) => {
+      clearTimeout(minuterie);
+      const corps = onglets[i].querySelector<HTMLElement>('.groupe-corps');
+      if (!corps) return fermer();
+      if (i === actif) return;
+      nav.style.setProperty('--sens', String(ouvert() ? Math.sign(i - actif) : 0));
+      if (actif >= 0) lien(actif).setAttribute('aria-expanded', 'false');
+      onglets.forEach((o, k) => {
+        o.dataset.sortant = String(ouvert() && k === actif);
+        o.dataset.actif = String(k === i);
+      });
+      actif = i;
+      nav.dataset.ouvert = 'true';
+      lien(i).setAttribute('aria-expanded', 'true');
+      nav.style.setProperty('--h', `${corps.offsetHeight}px`);
+    };
+
+    onglets.forEach((o, i) => {
+      if (o.querySelector('.groupe')) lien(i).setAttribute('aria-expanded', 'false');
+      // Court délai : une souris qui ne fait que passer n'ouvre rien et ne change pas d'onglet.
+      lien(i).addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        clearTimeout(minuterie);
+        minuterie = window.setTimeout(() => ouvrir(i), ouvert() ? 110 : 90);
+      });
+      // Au clavier seulement : un clic ou un doigt suit simplement le lien.
+      lien(i).addEventListener('focus', () => lien(i).matches(':focus-visible') && ouvrir(i));
+    });
+    nav.querySelectorAll('.groupe, .toile').forEach((g) => g.addEventListener('pointerenter', () => clearTimeout(minuterie)));
+    nav.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && fermer(220));
+    nav.addEventListener('focusout', (e) => {
+      const vers = e.relatedTarget as Node | null;
+      if (vers && !nav.contains(vers)) fermer();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !ouvert()) return;
+      const retour = nav.contains(document.activeElement) ? lien(actif) : null;
+      fermer();
+      if (retour && document.activeElement !== retour) {
+        retour.focus();
+        fermer();
+      }
+    });
+    nav.addEventListener('click', (e) => (e.target as Element).closest('a') && fermer());
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', () => fermer());
+
+    const apercus = [...nav.querySelectorAll<HTMLElement>('.apercu')];
+    nav.querySelectorAll<HTMLElement>('.projet-lien').forEach((a) => {
+      const montrer = () => apercus.forEach((el, k) => (el.dataset.actif = String(k === Number(a.dataset.apercu))));
+      a.addEventListener('pointerenter', montrer);
+      a.addEventListener('focus', montrer);
+    });
+  }
+</script>

@@ -7,8 +7,10 @@ interface Props {
   nom: string;
   alt: string;
   avecNote?: boolean;
+  /** Sans animation (aperçu du menu). */
+  fige?: boolean;
 }
-const { lang, nom, alt, avecNote = false } = Astro.props;
+const { lang, nom, alt, avecNote = false, fige = false } = Astro.props;
 const s = SCHEMAS[nom];
 if (!s) throw new Error(`Schéma inconnu : ${nom}`);
 type Texte = string | Record<Lang, string>;
@@ -25,15 +27,20 @@ const formes = [
   { cle: 'etroite', cadre: cadre('etroite', 360) },
 ] as const;
 ---
-<figure class="schema">
+<figure class="schema" data-anime={fige ? undefined : ''}>
   <div role="img" aria-label={alt}>
     {formes.map(({ cle, cadre: vue }) => (
       <svg class={`forme-${cle}`} viewBox={vue} aria-hidden="true">
-        {s.traits.map((t) => <path class:list={['trait', t.pointille && 'pointille']} d={t[cle]} />)}
-        {s.noeuds.map((n) => {
+        {s.traits.map((t) => <path class:list={['trait', t.pointille && 'pointille']} d={t[cle]} pathLength={t.pointille ? undefined : 1} />)}
+        {!fige && s.traits.map((t, i) => (
+          <circle class="paquet" r="5">
+            <animateMotion path={t[cle]} dur="1.5s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.55 1" data-rang={i} />
+          </circle>
+        ))}
+        {s.noeuds.map((n, i) => {
           const [x, y, l, h] = n[cle];
           return (
-            <g class="noeud">
+            <g class="noeud" style={`--i:${i}`}>
               <rect class:list={[n.pointille && 'pointille']} x={x} y={y} width={l} height={h} rx="4" />
               <text class="titre" x={x + l / 2} y={y + h / 2 - 4}>{tx(n.titre)}</text>
               <text class="detail" x={x + l / 2} y={y + h / 2 + 16}>{tx(n.detail)}</text>
@@ -112,9 +119,90 @@ const formes = [
     stroke-width: 6px;
     stroke-linejoin: round;
   }
+  .paquet {
+    fill: var(--accent);
+    opacity: 0;
+  }
+  .paquet.en-route {
+    opacity: 1;
+  }
+  /* À l'arrivée à l'écran : les boîtes se posent, les liens se tracent, puis des données circulent (script). */
+  @media (prefers-reduced-motion: no-preference) {
+    .schema[data-anime='attente'] .noeud {
+      opacity: 0;
+    }
+    .schema[data-anime='attente'] :is(.trait, .legende) {
+      opacity: 0;
+    }
+    .schema[data-anime='fait'] .noeud {
+      animation: poser 0.5s var(--sortie) calc(var(--i) * 110ms) backwards;
+    }
+    .schema[data-anime='fait'] .trait:not(.pointille) {
+      stroke-dasharray: 1;
+      animation: tracer 0.9s var(--entree-sortie) 0.45s backwards;
+    }
+    .schema[data-anime='fait'] :is(.trait.pointille, .legende) {
+      animation: poser 0.6s 0.9s backwards;
+    }
+  }
+  @keyframes poser {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes tracer {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
   figcaption {
     margin-top: 1rem;
     font-size: 0.9375rem;
     color: var(--muted);
   }
 </style>
+
+<script>
+  // Des points suivent les liens du schéma : trois passages à l'arrivée, un de plus à chaque survol. Jamais en continu.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('.schema[data-anime]').forEach((schema) => {
+      let restants = 0;
+      let enCours = false;
+      const passer = () => {
+        if (!restants--) {
+          enCours = false;
+          return;
+        }
+        enCours = true;
+        const svg = [...schema.querySelectorAll('svg')].find((s) => s.getBoundingClientRect().width > 0);
+        const trajets = [...(svg?.querySelectorAll<SVGAnimationElement>('animateMotion') ?? [])];
+        trajets.forEach((a, i) => {
+          // Les liens sont rangés dans l'ordre du trajet : deux départs à la fois.
+          setTimeout(() => {
+            const point = a.parentElement!;
+            a.beginElement();
+            requestAnimationFrame(() => point.classList.add('en-route'));
+            setTimeout(() => point.classList.remove('en-route'), 1450);
+          }, Math.floor(i / 2) * 1000);
+        });
+        setTimeout(passer, Math.ceil(trajets.length / 2) * 1000 + 700);
+      };
+      const lancer = (n: number) => {
+        if (enCours) return;
+        restants = n;
+        passer();
+      };
+      schema.dataset.anime = 'attente';
+      new IntersectionObserver(
+        ([e], io) => {
+          if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+          io.disconnect();
+          schema.dataset.anime = 'fait';
+          setTimeout(() => lancer(3), 1500);
+        },
+        { threshold: 0.35 },
+      ).observe(schema);
+      (schema.closest('a') ?? schema).addEventListener('pointerenter', () => schema.dataset.anime === 'fait' && lancer(1));
+    });
+  }
+</script>

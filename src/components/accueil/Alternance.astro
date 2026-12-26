@@ -1,5 +1,7 @@
 ---
 import LiaisonHertzienne from './LiaisonHertzienne.astro';
+import Sequence from '../Sequence.astro';
+import relais from '../../assets/video/relais.jpg';
 import type { Lang } from '../../lib/path';
 import { t } from '../../i18n';
 import { getCv } from '../../data';
@@ -20,14 +22,50 @@ const { alternance } = getCv(lang);
         <p class="text-muted">{alternance.dates}</p>
       </div>
     </div>
-    <dl class="mt-12 grid gap-x-10 border-b border-line md:mt-16 md:grid-cols-2">
-      {alternance.volets.map((v) => (
-        <div class="border-t border-line py-6">
+    <dl class="volets bloc mt-12 md:mt-16" data-apparait="suite">
+      {alternance.volets.map((v, i) => (
+        <div id={`volet-${i + 1}`} class="volet">
           <dt class="text-xl font-semibold tracking-tight">{v.titre}</dt>
           <dd class="mt-2 max-w-[60ch] text-muted">{v.texte}</dd>
         </div>
       ))}
     </dl>
+    <div class="mt-6 lg:mt-8" data-apparait>
+      <Sequence lang={lang} nom="relais" affiche={relais} legende={t(lang, 'video.relais')} class="sequence-relais" />
+    </div>
   </div>
   <LiaisonHertzienne lang={lang} />
 </section>
+
+<style>
+  /* Cadrage large sur ordinateur : le bas de l'image (herbe) est coupé, jamais les antennes. */
+  @media (min-width: 768px) {
+    :global(.sequence-relais) {
+      --format: 2.1 / 1;
+    }
+    :global(.sequence-relais) :global(:is(img, video)) {
+      object-position: top;
+    }
+  }
+  .volets {
+    display: grid;
+    overflow: hidden;
+  }
+  .volet {
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border-top: 1px solid var(--contour);
+    /* Le filet du premier rang se confond avec le contour du bloc. */
+    margin-top: -1px;
+  }
+  .volet:target {
+    background: var(--bg-2);
+  }
+  @media (min-width: 768px) {
+    .volets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .volet:nth-child(even) {
+      border-left: 1px solid var(--contour);
+    }
+  }
+</style>

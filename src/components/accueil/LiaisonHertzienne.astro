@@ -12,9 +12,14 @@ const r = calculer(DEPART);
 const nombre = (n: number, d = 0) => n.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (n: number) => `${nombre(n * 100)}${lang === 'en' ? '' : '\u00a0'}%`;
 const etats = Object.fromEntries((['degagee', 'genee', 'coupee'] as const).map((e) => [e, t(lang, `liaison.etat.${e}` as UiKey)]));
+// Décor : deux crêtes lointaines, sans effet sur le calcul.
+const CRETES = [
+  'M-60 214L-41 209L-23 201L-4 192L15 186L33 186L52 191L71 198L89 202L108 201L127 198L145 197L164 199L183 201L201 201L220 196L239 190L257 185L276 188L295 195L313 205L332 212L351 217L369 221L388 229L407 240L425 250L444 254L463 252L481 245L500 239L519 236L537 235L556 234L575 229L593 223L612 218L631 219L649 224L668 230L687 231L705 227L724 221L743 215L761 212L780 209L799 204L817 194L836 183L855 174L873 173L892 177L911 183L929 188L948 190L967 193L985 199L1004 209L1023 219L1041 224L1060 222L1060 400L-60 400Z',
+  'M-60 262L-41 260L-23 256L-4 252L15 250L33 251L52 255L71 259L89 262L108 264L127 266L145 269L164 275L183 283L201 291L220 298L239 301L257 300L276 298L295 295L313 294L332 293L351 292L369 290L388 284L407 278L425 271L444 268L463 267L481 269L500 272L519 274L537 273L556 271L575 268L593 267L612 268L631 269L649 268L668 265L687 258L705 250L724 243L743 239L761 237L780 238L799 239L817 239L836 238L855 238L873 241L892 246L911 254L929 263L948 270L967 273L985 274L1004 273L1023 273L1041 275L1060 278L1060 400L-60 400Z',
+];
 const haut = (y: number) => `${(y / CADRE.h) * 100}%`;
 ---
-<div class="liaison" data-lang={lang} data-etat={r.etat} data-etats={JSON.stringify(etats)}>
+<div class="liaison" id="liaison" data-lang={lang} data-etat={r.etat} data-etats={JSON.stringify(etats)}>
   <div class="conteneur py-14 md:py-20">
     <div class="grid gap-x-10 gap-y-4 lg:grid-cols-[1fr_1.4fr]">
       <h3 class="text-[clamp(1.6rem,2.8vw,2.25rem)] font-semibold leading-[1.08] tracking-[-0.03em]">{t(lang, 'liaison.titre')}</h3>
@@ -23,6 +28,7 @@ const haut = (y: number) => `${(y / CADRE.h) * 100}%`;
 
     <div class="cadre mt-10" role="img" aria-label={t(lang, 'liaison.schema')}>
       <svg viewBox={`0 0 ${CADRE.l} ${CADRE.h}`} preserveAspectRatio="none" aria-hidden="true">
+        {CRETES.map((d, i) => <path class={`crete crete-${i + 1}`} d={d} />)}
         <path class="relief" d={r.traces.relief} />
         <line class="mat mat-a" x1="2" x2="2" y1={r.antennes.solA} y2={r.antennes.a} />
         <line class="mat mat-b" x1={CADRE.l - 2} x2={CADRE.l - 2} y1={r.antennes.solB} y2={r.antennes.b} />
@@ -31,6 +37,10 @@ const haut = (y: number) => `${(y / CADRE.h) * 100}%`;
         <path class="zone" d={r.traces.zone} />
         <path class="visee" d={r.traces.visee} />
       </svg>
+      {(['a', 'b'] as const).map((c) => (
+        <svg class={`antenne antenne-${c}`} style={`top:${haut(r.antennes[c])}`} width="22" height="34" viewBox="0 0 22 34" aria-hidden="true"><path d="M3 2C15 6 15 28 3 32Z" /><path class="tige" d="M12 17h8" /></svg>
+      ))}
+      {[0, 1, 2].map(() => <span class="impulsion" aria-hidden="true"></span>)}
       <span class="repere repere-a" style={`top:${haut(r.antennes.a)}`} aria-hidden="true">{t(lang, 'liaison.siteA')}</span>
       <span class="repere repere-b" style={`top:${haut(r.antennes.b)}`} aria-hidden="true">{t(lang, 'liaison.siteB')}</span>
       <span class="repere repere-relief" aria-hidden="true">{t(lang, 'liaison.relief')}</span>
@@ -87,6 +97,46 @@ const haut = (y: number) => `${(y / CADRE.h) * 100}%`;
   .relief {
     fill: var(--relief);
   }
+  .cadre > svg:first-of-type {
+    overflow: hidden;
+  }
+  .crete {
+    fill: color-mix(in oklab, var(--relief) 28%, var(--bg-2));
+    translate: calc(var(--vue, 0) * 14px) 0;
+    transition: translate 0.5s var(--sortie);
+  }
+  .crete-2 {
+    fill: color-mix(in oklab, var(--relief) 52%, var(--bg-2));
+    translate: calc(var(--vue, 0) * 30px) 0;
+  }
+  .cadre .antenne {
+    inset: auto auto auto 0;
+    width: 22px;
+    height: 34px;
+    transform: translateY(-50%);
+    fill: var(--fg);
+  }
+  .cadre .antenne-b {
+    left: auto;
+    right: 0;
+    transform: translateY(-50%) scaleX(-1);
+  }
+  .antenne .tige {
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+  /* Le signal : trois impulsions qui partent du site A (positions posées par le script). */
+  .impulsion {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: var(--signal);
+    opacity: 0;
+  }
   .mat,
   .visee {
     fill: none;
@@ -116,7 +166,7 @@ const haut = (y: number) => `${(y / CADRE.h) * 100}%`;
   }
   .repere-a,
   .repere-b {
-    transform: translateY(calc(-100% - 0.9rem));
+    transform: translateY(calc(-100% - 1.4rem));
   }
   .repere-a {
     left: 0;
@@ -168,14 +218,25 @@ const haut = (y: number) => `${(y / CADRE.h) * 100}%`;
     display: none;
   }
 
-  /* Seconde animation de la page : le faisceau part du site A quand le schéma arrive à l'écran. */
+  /* Le faisceau part du site A quand le schéma arrive à l'écran. */
   @media (prefers-reduced-motion: no-preference) {
+    .liaison[data-emet]:not([data-etat='coupee']) .zone {
+      animation: onde 1.2s ease-in-out infinite alternate;
+    }
     .liaison[data-trace] .faisceau {
       clip-path: inset(-50% 100% -50% 0);
     }
     .liaison[data-trace='fait'] .faisceau {
       clip-path: inset(-50% 0 -50% 0);
       transition: clip-path 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+  }
+  @keyframes onde {
+    from {
+      fill-opacity: 1;
+    }
+    to {
+      fill-opacity: 0.45;
     }
   }
 </style>
@@ -207,6 +268,8 @@ const haut = (y: number) => `${(y / CADRE.h) * 100}%`;
       q('.relief').setAttribute('d', r.traces.relief);
       q('.zone').setAttribute('d', r.traces.zone);
       q('.visee').setAttribute('d', r.traces.visee);
+      q<HTMLElement>('.antenne-a').style.top = `${(r.antennes.a / CADRE.h) * 100}%`;
+      q<HTMLElement>('.antenne-b').style.top = `${(r.antennes.b / CADRE.h) * 100}%`;
       const { a, b, solA, solB } = r.antennes;
       for (const [mat, haut, sol] of [['.mat-a', a, solA], ['.mat-b', b, solB]] as const) {
         q(mat).setAttribute('y1', String(sol));
@@ -221,17 +284,63 @@ const haut = (y: number) => `${(y / CADRE.h) * 100}%`;
       // Annoncé seulement quand l'état change, pas à chaque cran du curseur.
       if (statut.textContent !== etats[r.etat]) statut.textContent = etats[r.etat];
     };
-    Object.values(champs).forEach((c) => c.addEventListener('input', dessiner));
+    // Émission : quelques impulsions à l'arrivée et après chaque réglage, puis tout s'arrête.
+    // Liaison coupée : elles s'éteignent là où le relief passe devant la ligne de visée.
+    const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cadre = q<HTMLElement>('.cadre');
+    const impulsions = [...bloc.querySelectorAll<HTMLElement>('.impulsion')];
+    let fin = 0;
+    const emettre = () => {
+      if (reduit) return;
+      clearTimeout(fin);
+      bloc.dataset.emet = '';
+      fin = window.setTimeout(() => delete bloc.dataset.emet, 4800);
+      const { width: l, height: h } = cadre.getBoundingClientRect();
+      const pct = (s: string) => (parseFloat(q<HTMLElement>(s).style.top) / 100) * h;
+      const [ya, yb] = [pct('.antenne-a'), pct('.antenne-b')];
+      const portee = bloc.dataset.etat === 'coupee' ? 0.42 : 1;
+      const point = (u: number) => `translate(${14 + (l - 28) * u}px, ${ya + (yb - ya) * u}px)`;
+      impulsions.forEach((el, i) => {
+        el.getAnimations().forEach((a) => a.cancel());
+        el.animate(
+          [
+            { transform: point(0), opacity: 0 },
+            { transform: point(portee * 0.08), opacity: 1, offset: 0.08 },
+            { transform: point(portee * 0.9), opacity: 1, offset: 0.9 },
+            { transform: point(portee), opacity: 0 },
+          ],
+          { duration: 1800 * Math.max(portee, 0.6), delay: i * 500, iterations: 2, easing: 'linear' },
+        );
+      });
+    };
+    let attente = 0;
+    Object.values(champs).forEach((c) =>
+      c.addEventListener('input', () => {
+        dessiner();
+        clearTimeout(attente);
+        attente = window.setTimeout(emettre, 180);
+      }),
+    );
+    // Les crêtes du fond glissent un peu avec la souris : effet de profondeur.
+    if (!reduit) {
+      cadre.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const r = cadre.getBoundingClientRect();
+        cadre.style.setProperty('--vue', String(0.5 - (e.clientX - r.left) / r.width));
+      });
+      cadre.addEventListener('pointerleave', () => cadre.style.setProperty('--vue', '0'));
+    }
     // Retour arrière du navigateur : les curseurs peuvent revenir avec une autre valeur que celle du HTML.
     addEventListener('pageshow', dessiner);
 
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!reduit) {
       bloc.dataset.trace = 'attente';
       new IntersectionObserver(
         ([e], io) => {
           if (!e.isIntersecting) return;
           io.disconnect();
           bloc.dataset.trace = 'fait';
+          setTimeout(emettre, 1300);
         },
         { threshold: 0.5 },
       ).observe(q('.cadre'));

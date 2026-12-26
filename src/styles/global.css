@@ -12,7 +12,11 @@
   --accent-ink: #f4f6f3;
   --alerte: #a33a20;
   --relief: #a9b8ab;
+  --carte: #fbfcfa;
+  --contour: #15211b3d;
   --entete: 4rem;
+  --sortie: cubic-bezier(0.22, 1, 0.36, 1);
+  --entree-sortie: cubic-bezier(0.65, 0, 0.35, 1);
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -25,6 +29,8 @@
   --accent-ink: #101814;
   --alerte: #f29b84;
   --relief: #3b4d43;
+  --carte: #141e19;
+  --contour: #e9eee940;
   color-scheme: dark;
 }
 
@@ -107,6 +113,12 @@
     line-height: 1.02;
     letter-spacing: -0.035em;
   }
+  /* Groupe d'informations délimité par un contour léger. */
+  .bloc {
+    border: 1px solid var(--contour);
+    border-radius: 8px;
+    background: var(--carte);
+  }
   .chapo {
     font-size: clamp(1.15rem, 1.7vw, 1.4rem);
     line-height: 1.45;
@@ -181,6 +193,15 @@
 /* Navigation entre pages : fondu natif du navigateur. */
 @view-transition {
   navigation: auto;
+}
+/* Changement de thème : le nouveau s'ouvre en cercle par-dessus l'ancien (BasculeTheme.astro). */
+[data-bascule]::view-transition-old(root),
+[data-bascule]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+[data-bascule] .couverture {
+  view-transition-name: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
