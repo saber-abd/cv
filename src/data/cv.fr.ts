@@ -27,11 +27,11 @@ export const cvFr: CvData = {
     {
       titre: 'Usage avancé de l’IA',
       texte: 'Agents, MCP, fichiers de contexte (CLAUDE.md), workflows, choix du modèle selon la tâche, optimisation des tokens.',
-      exemple: 'Relecture des documents d’une équipe de 16 à l’aide d’un graphe de connaissances : 24 contradictions relevées et corrigées avant le rendu.',
+      exemple: 'Relecture des documents d’une équipe de 17 à l’aide d’un graphe de connaissances : 24 contradictions relevées et corrigées avant le rendu.',
     },
     {
       titre: 'Travail en équipe et coordination',
-      texte: 'Projet de formation mené à 16 étudiants, en lien entre plusieurs sous-équipes.',
+      texte: 'Projet de formation mené à 17 étudiants, en lien entre plusieurs sous-équipes.',
       exemple: 'Lien entre les sous-équipes architecture et DevOps, et partage des plages réseau avec l’autre équipe de la promo.',
     },
     {
@@ -148,7 +148,7 @@ export const cvFr: CvData = {
         nom: 'Gestion de projet',
         preuves: [
           { texte: 'Mise en situation en Master 2 : chef de projet d’une équipe de 4, réponse à un appel d’offres avec planning et suivi des risques.' },
-          { texte: 'Lien entre les sous-équipes d’un groupe de 16 étudiants.', lien: 'infra-securisee' },
+          { texte: 'Lien entre les sous-équipes d’un groupe de 17 étudiants.', lien: 'infra-securisee' },
         ],
       },
     ],

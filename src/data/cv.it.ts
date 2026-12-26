@@ -27,11 +27,11 @@ export const cvIt: CvData = {
     {
       titre: 'Uso avanzato dell’IA',
       texte: 'Agenti, MCP, file di contesto (CLAUDE.md), workflow, scelta del modello in base al compito, ottimizzazione dei token.',
-      exemple: 'Revisione dei documenti di un team di 16 persone con un grafo della conoscenza: 24 contraddizioni individuate e corrette prima della consegna.',
+      exemple: 'Revisione dei documenti di un team di 17 persone con un grafo della conoscenza: 24 contraddizioni individuate e corrette prima della consegna.',
     },
     {
       titre: 'Lavoro di squadra e coordinamento',
-      texte: 'Progetto universitario svolto da 16 studenti, facendo da collegamento tra più sottogruppi.',
+      texte: 'Progetto universitario svolto da 17 studenti, facendo da collegamento tra più sottogruppi.',
       exemple: 'Collegamento tra i sottogruppi architettura e DevOps, e condivisione degli intervalli di rete con l’altra squadra del corso.',
     },
     {
@@ -148,7 +148,7 @@ export const cvIt: CvData = {
         nom: 'Gestione di progetto',
         preuves: [
           { texte: 'Simulazione nel secondo anno di Magistrale: capo progetto di un team di 4, risposta a una gara d’appalto con pianificazione e monitoraggio dei rischi.' },
-          { texte: 'Collegamento tra i sottogruppi di un gruppo di 16 studenti.', lien: 'infra-securisee' },
+          { texte: 'Collegamento tra i sottogruppi di un gruppo di 17 studenti.', lien: 'infra-securisee' },
         ],
       },
     ],

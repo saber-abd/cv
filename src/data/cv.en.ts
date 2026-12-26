@@ -27,11 +27,11 @@ export const cvEn: CvData = {
     {
       titre: 'Advanced use of AI',
       texte: 'Agents, MCP, context files (CLAUDE.md), workflows, choosing the right model for each task, token optimisation.',
-      exemple: 'Reviewed a 16-person team’s documents with a knowledge graph: 24 contradictions found and fixed before submission.',
+      exemple: 'Reviewed a 17-person team’s documents with a knowledge graph: 24 contradictions found and fixed before submission.',
     },
     {
       titre: 'Teamwork and coordination',
-      texte: 'University project run by 16 students, acting as a link between several sub-teams.',
+      texte: 'University project run by 17 students, acting as a link between several sub-teams.',
       exemple: 'Linked the architecture and DevOps sub-teams, and shared network ranges with the other team in my year.',
     },
     {
@@ -148,7 +148,7 @@ export const cvEn: CvData = {
         nom: 'Project management',
         preuves: [
           { texte: 'Master’s year 2 simulation: project lead of a team of 4, response to a call for tenders with schedule and risk tracking.' },
-          { texte: 'Link between the sub-teams of a 16-student group.', lien: 'infra-securisee' },
+          { texte: 'Link between the sub-teams of a 17-student group.', lien: 'infra-securisee' },
         ],
       },
     ],
