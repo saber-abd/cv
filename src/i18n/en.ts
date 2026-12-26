@@ -120,6 +120,7 @@ export const en: Record<UiKey, string> = {
   'bref.formation': 'Education',
   'bref.interets': 'Interests',
   'projets.lire': 'Read the project',
+  'projets.ouvrir': 'open',
   'video.pause': 'Pause the video',
   'video.lire': 'Play the video',
   'video.relais': 'A microwave relay: each antenna points at the next relay, in line of sight. Illustrative video.',

@@ -16,8 +16,8 @@ const { lang } = Astro.props;
       <p class="chapo max-w-[46ch]">{t(lang, 'contact.texte')}</p>
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <EmailProtege lang={lang} />
-        <a href={LINKEDIN} class="bouton" rel="noopener">{t(lang, 'contact.linkedin')}</a>
-        <a href={pdfPour(lang)} class="bouton lien-cv" download data-astro-prefetch="false">{t(lang, 'contact.cv')}</a>
+        <a href={LINKEDIN} class="bouton" rel="noopener" data-aimant>{t(lang, 'contact.linkedin')}</a>
+        <a href={pdfPour(lang)} class="bouton lien-cv" download data-aimant data-astro-prefetch="false">{t(lang, 'contact.cv')}</a>
       </div>
     </div>
   </div>

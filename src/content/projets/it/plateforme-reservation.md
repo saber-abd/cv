@@ -3,7 +3,7 @@ titre: Piattaforma di prenotazione per professionisti indipendenti
 resume: La mia attività freelance, un sito vetrina con prenotazione online per artigiani e piccoli negozi, mostrato con tre demo complete.
 type: freelance
 annee: Dal 2026
-equipe: In due, unico sviluppatore
+equipe: Da solo
 role: Progettazione, sviluppo, messa online
 duree: Da luglio 2026
 techno: [Astro, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Cloudflare Workers, Google Calendar API, GSAP, Three.js, Playwright]
@@ -55,9 +55,9 @@ lienExterne:
 
 ## Contesto
 
-Molti piccoli professionisti (tecnici, officine, parrucchieri) prendono ancora gli appuntamenti al telefono, spesso con le mani occupate. Ho voluto proporre loro un sito che presenti la loro attività e prenda le prenotazioni al posto loro. Siamo in due: io costruisco lo strumento, l’altra persona segue il rapporto con i clienti.
+Molti piccoli professionisti (tecnici, officine, parrucchieri) prendono ancora gli appuntamenti al telefono, spesso con le mani occupate. Ho voluto proporre loro un sito che presenti la loro attività e prenda le prenotazioni al posto loro.
 
-Per mostrare ciò che proponiamo ho costruito tre demo complete, ognuna con un mestiere immaginario. Tutti i dati visibili qui sono inventati.
+Per mostrare ciò che propongo ho costruito tre demo complete, ognuna con un mestiere immaginario. Tutti i dati visibili qui sono inventati.
 
 ## Cosa ho fatto
 
@@ -83,11 +83,11 @@ ALTER TABLE public.appointments
 
 La seconda richiesta viene rifiutata e il cliente sceglie un’altra ora.
 
-## Rileggere le mie regole di accesso
+## Ognuno vede solo ciò che lo riguarda
 
-I permessi sono applicati nel database, con regole a livello di riga. A dicembre 2026 una rilettura completa ha mostrato che le mie regole lasciavano passare troppo: un account qualsiasi poteva dichiararsi professionista e poi leggere le schede dei clienti di una demo. Una quindicesima migrazione ha chiuso questo accesso, eliminato le regole doppie e tolto diritti inutili. Ho poi verificato che lo stesso tentativo fosse rifiutato.
+Un cliente legge solo i propri appuntamenti, un dipendente vede l’agenda, il titolare gestisce il resto. Questi permessi sono verificati nel database stesso, non solo sullo schermo: nascondere un pulsante non protegge nulla se il database risponde comunque.
 
-Ne ho tratto un’abitudine: quando esistono due regole per la stessa azione, PostgreSQL applica la più permissiva.
+A dicembre 2026 ho riletto tutte queste regole e ristretto quelle troppo larghe.
 
 ## Mantenere la qualità quando il sito cresce
 
