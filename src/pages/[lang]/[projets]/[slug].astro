@@ -5,6 +5,7 @@ import Base from '../../../layouts/Base.astro';
 import Terminal from '../../../components/Terminal.astro';
 import Visionneuse from '../../../components/projets/Visionneuse.astro';
 import Schema from '../../../components/projets/Schema.astro';
+import Echange from '../../../components/projets/Echange.astro';
 import { getProjets, projetSuivant, type ProjetEntry } from '../../../lib/projets';
 import { LANGS, SEGMENT_PROJETS, localizedPath, type Lang } from '../../../lib/path';
 import { sommaire } from '../../../lib/sommaire';
@@ -34,6 +35,8 @@ const meta: [UiKey, string][] = [
 ];
 if (d.duree) meta.push(['projet.duree', d.duree]);
 const entrees = sommaire(headings, [
+  d.echange !== undefined && { id: 'echange', texte: t(lang, 'projet.echange') },
+  d.schemas.length > 0 && { id: 'schemas', texte: t(lang, 'projet.schemas') },
   d.visuels.length > 0 && { id: 'visuels', texte: t(lang, 'projet.visuels') },
   session !== undefined && { id: 'session', texte: t(lang, 'projet.terminal') },
 ]);
@@ -63,7 +66,7 @@ const entrees = sommaire(headings, [
       </dl>
     </header>
 
-    <div class="conteneur mt-12">
+    <div class="couverture conteneur mt-12">
       {d.schema ? (
         <div class="cadre-schema"><Schema lang={lang} nom={d.schema} alt={d.couvertureAlt} avecNote /></div>
       ) : (
@@ -89,14 +92,39 @@ const entrees = sommaire(headings, [
       </nav>
 
       <div class="min-w-0">
+        {d.illustration && (
+          <figure class="illustration mb-14">
+            <Picture src={d.illustration.src} formats={['avif', 'webp']} widths={[480, 900, 1536]} sizes="(min-width: 1024px) 60rem, 92vw" alt={d.illustration.alt} class="aspect-[21/9] w-full rounded-[4px] object-cover" loading="lazy" decoding="async" />
+            <figcaption class="mt-3 text-[0.9375rem] text-muted">{t(lang, 'projet.illustration')}</figcaption>
+          </figure>
+        )}
         <div class="prose-projet"><Content /></div>
+
+        {d.echange && (
+          <section class="mt-16" id="echange" aria-labelledby="titre-echange">
+            <h2 id="titre-echange" class="titre-ajout">{t(lang, 'projet.echange')}</h2>
+            <div class="mt-6"><Echange lang={lang} nom={d.echange} /></div>
+          </section>
+        )}
+
+        {d.schemas.length > 0 && (
+          <section class="mt-16" id="schemas" aria-labelledby="titre-schemas">
+            <h2 id="titre-schemas" class="titre-ajout">{t(lang, 'projet.schemas')}</h2>
+            {d.schemas.map((s) => (
+              <div class="bloc mt-6 p-4 sm:p-8">
+                <h3 class="mb-6 font-semibold">{s.titre}</h3>
+                <Schema lang={lang} nom={s.nom} alt={s.alt} avecNote />
+              </div>
+            ))}
+          </section>
+        )}
 
         {d.visuels.length > 0 && (
           <section class="mt-16" id="visuels" aria-labelledby="titre-visuels">
             <h2 id="titre-visuels" class="titre-ajout">{t(lang, 'projet.visuels')}</h2>
             <div class="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2">
               {d.visuels.map((v, i) => (
-                <figure>
+                <figure class:list={[i === 0 && d.visuels.length % 2 === 1 && 'sm:col-span-2']}>
                   <button
                     type="button"
                     class="block w-full cursor-zoom-in overflow-hidden rounded-[4px] border border-line bg-white"
@@ -105,7 +133,7 @@ const entrees = sommaire(headings, [
                     data-legende={v.legende}
                     aria-label={`${t(lang, 'projet.agrandir')} : ${v.legende}`}
                   >
-                    <Picture src={v.src} formats={['avif', 'webp']} widths={[480, 900]} sizes="(min-width: 1024px) 30rem, (min-width: 640px) 45vw, 92vw" alt={v.alt} class="aspect-[16/10] w-full object-cover object-top" loading="lazy" decoding="async" />
+                    <Picture src={v.src} formats={['avif', 'webp']} widths={[480, 900, 1400, 2000]} sizes={i === 0 && d.visuels.length % 2 === 1 ? '(min-width: 1024px) 60rem, 92vw' : '(min-width: 1024px) 30rem, (min-width: 640px) 45vw, 92vw'} alt={v.alt} class="aspect-[16/10] w-full object-cover object-top" loading="lazy" decoding="async" />
                   </button>
                   <figcaption class="mt-3 text-[0.9375rem] text-muted">{v.legende}</figcaption>
                 </figure>
@@ -151,6 +179,9 @@ const entrees = sommaire(headings, [
 </script>
 
 <style>
+  .couverture {
+    view-transition-name: couverture;
+  }
   .cadre-schema {
     padding: clamp(0.75rem, 3vw, 3rem);
     border-radius: 4px;

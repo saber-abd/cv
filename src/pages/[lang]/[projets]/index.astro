@@ -1,5 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Sequence from '../../../components/Sequence.astro';
+import baie from '../../../assets/video/baie.jpg';
 import CarteProjet from '../../../components/projets/CarteProjet.astro';
 import { getProjets } from '../../../lib/projets';
 import { LANGS, SEGMENT_PROJETS, type Lang } from '../../../lib/path';
@@ -14,11 +16,14 @@ const projets = await getProjets(lang);
 const types = [...new Set(projets.map((p) => p.data.type))];
 ---
 <Base lang={lang} route="projects" title={t(lang, 'projets.titre')} description={t(lang, 'projets.intro')}>
-  <section class="conteneur pt-14 pb-12 md:pt-20">
+  <section class="ouverture conteneur pt-14 pb-12 md:pt-20">
+    <div class="titre-page">
     <h1 class="text-[clamp(2.75rem,8vw,6.5rem)] font-semibold leading-[0.92] tracking-[-0.045em]">{t(lang, 'projets.titre')}</h1>
     <p class="chapo mt-5 max-w-[56ch]">{t(lang, 'projets.intro')}</p>
+    </div>
+    <Sequence lang={lang} nom="baie" affiche={baie} legende={t(lang, 'video.baie')} class="video-page" />
 
-    <div class="filtres mt-8 flex flex-wrap gap-2" role="group" aria-label={t(lang, 'projets.filtrer')}>
+    <div class="filtres flex flex-wrap gap-2" role="group" aria-label={t(lang, 'projets.filtrer')}>
       <button type="button" class="filtre" data-filtre="tous" aria-pressed="true">{t(lang, 'projets.tous')}</button>
       {types.map((ty) => (
         <button type="button" class="filtre" data-filtre={ty} aria-pressed="false">{t(lang, `projets.type.${ty}` as UiKey)}</button>
@@ -28,13 +33,31 @@ const types = [...new Set(projets.map((p) => p.data.type))];
   </section>
 
   <section class="conteneur pb-24">
-    <div class="grid gap-14 border-t border-line pt-12 md:gap-20">
+    <div class="grid gap-6 border-t border-line pt-10 lg:gap-8">
       {projets.map((p, i) => <CarteProjet lang={lang} projet={p} eager={i < 2} niveau={2} large />)}
     </div>
   </section>
 </Base>
 
 <style>
+  .ouverture {
+    display: grid;
+    gap: 2rem 3rem;
+  }
+  @media (min-width: 1024px) {
+    .ouverture {
+      grid-template: 'titre video' 1fr 'filtres video' auto / minmax(0, 1fr) minmax(0, 1.05fr);
+    }
+    .titre-page {
+      grid-area: titre;
+    }
+    .filtres {
+      grid-area: filtres;
+    }
+    .ouverture :global(.video-page) {
+      grid-area: video;
+    }
+  }
   .filtre {
     min-height: 2.75rem;
     padding: 0.45rem 1.1rem;

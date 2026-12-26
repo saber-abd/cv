@@ -12,6 +12,10 @@ statut: termine
 terminal: messagerie-python
 schema: messagerie-python
 couvertureAlt: Diagram, a client connected to an SMTP server and a POP3 server, which share mailboxes stored as files.
+illustration:
+  src: ../../../assets/illustrations/tri-courrier.jpg
+  alt: A wall of wooden sorting pigeonholes holding envelopes, one of them green.
+echange: smtp
 visuels:
   - src: ../../../assets/projets/messagerie-python/sequence-pop3.png
     alt: Sequence diagram of a POP3 session between the client, the server and the storage.

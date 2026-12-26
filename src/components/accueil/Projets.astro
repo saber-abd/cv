@@ -20,9 +20,9 @@ const projets = await getProjets(lang);
       <a href={localizedPath(lang, 'projects')} class="bouton shrink-0 self-start md:self-auto">{t(lang, 'projets.voirTous')}</a>
     </div>
     {/* Les deux projets en cours en grand, les deux plus anciens côte à côte. */}
-    <div class="mt-12 grid gap-x-10 gap-y-14 md:mt-16 md:grid-cols-2 md:gap-y-20">
+    <div class="mt-12 grid gap-6 md:mt-16 md:grid-cols-2 lg:gap-8">
       {projets.map((p, i) => (
-        <div class:list={[i < 2 && 'md:col-span-2']}>
+        <div class:list={[i < 2 && 'md:col-span-2']} data-apparait>
           <CarteProjet lang={lang} projet={p} large={i < 2} />
         </div>
       ))}

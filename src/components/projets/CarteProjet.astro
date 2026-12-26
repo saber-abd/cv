@@ -21,14 +21,15 @@ const libelleType = t(lang, `projets.type.${d.type}` as UiKey);
 // Le lien couvre toute la carte : son nom se limite au titre, le reste devient sa description.
 const idCarte = `carte-${projet.slug}`;
 ---
-<article class="carte-projet group" data-type={d.type}>
+<!-- Un projet = un cadre : le visuel et son texte sont enfermés dans le même contour. -->
+<article class="carte-projet h-full" data-type={d.type}>
   <a
     href={localizedPath(lang, 'project', projet.slug)}
-    class:list={['carte-lien grid content-start gap-x-10 gap-y-5 no-underline', large && 'lg:grid-cols-[1.45fr_1fr]']}
+    class:list={['carte-lien', large && 'carte-large']}
     aria-labelledby={`${idCarte}-titre`}
     aria-describedby={`${idCarte}-meta ${idCarte}-resume`}
   >
-    <div class:list={['visuel overflow-hidden rounded-[4px]', d.schema && 'visuel-schema']}>
+    <div class:list={['visuel', d.schema && 'visuel-schema']}>
       {d.schema ? (
         <Schema lang={lang} nom={d.schema} alt={d.couvertureAlt} />
       ) : (
@@ -38,20 +39,20 @@ const idCarte = `carte-${projet.slug}`;
           widths={[480, 800, 1200]}
           sizes="(min-width: 1024px) 48rem, 92vw"
           alt={d.couvertureAlt}
-          class="aspect-[16/10] w-full object-cover object-top"
+          class="visuel-image"
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
         />
       )}
     </div>
-    <div class="flex flex-col">
+    <div class="texte">
       <p id={`${idCarte}-meta`} class="flex flex-wrap gap-x-4 text-[0.9375rem] text-muted">
         <span>{libelleType}</span>
         <span>{d.annee}</span>
         {d.statut === 'en-cours' && <span class="font-medium text-accent">{t(lang, 'projet.statut.enCours')}</span>}
       </p>
-      <Titre class="mt-2 text-[clamp(1.5rem,2.4vw,2.1rem)] font-semibold leading-[1.1] tracking-[-0.025em]">
-        <span id={`${idCarte}-titre`} class="carte-titre">{d.titre}</span>
+      <Titre class="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-semibold leading-[1.1] tracking-[-0.025em]">
+        <span id={`${idCarte}-titre`}>{d.titre}</span>
       </Titre>
       <p id={`${idCarte}-resume`} class="mt-3 max-w-[46ch] text-muted">{d.resume}</p>
       <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-[0.9375rem]">
@@ -60,23 +61,105 @@ const idCarte = `carte-${projet.slug}`;
         <dt class="text-muted">{t(lang, 'projet.role')}</dt>
         <dd>{d.role}</dd>
       </dl>
+      <p class="lire" aria-hidden="true">
+        <span>{t(lang, 'projets.lire')}</span>
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M0 6h16M11 1l5 5-5 5" /></svg>
+      </p>
     </div>
   </a>
 </article>
 
 <style>
-  .visuel {
-    border: 1px solid var(--line);
+  .carte-lien {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--contour);
+    border-radius: 8px;
+    background: var(--carte);
+    text-decoration: none;
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
   }
-  .visuel-schema {
-    padding: clamp(0.75rem, 2.5vw, 2rem);
-    border-color: transparent;
+  .carte-lien:is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .visuel {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--contour);
     background: var(--bg-2);
   }
-  .carte-lien:is(:hover, :focus-visible) .carte-titre {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.16em;
+  .visuel-schema {
+    display: grid;
+    align-items: center;
+    padding: clamp(1rem, 2.5vw, 2rem);
+  }
+  .visuel :global(.visuel-image) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    transition: scale 0.8s var(--sortie);
+  }
+  .carte-lien:hover :global(.visuel-image) {
+    scale: 1.03;
+  }
+  .texte {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .lire {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .lire svg {
+    transition: translate 0.35s var(--sortie);
+  }
+  .carte-lien:is(:hover, :focus-visible) .lire svg {
+    translate: 0.4rem 0;
+  }
+  @media (min-width: 1024px) {
+    .carte-large {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+    }
+    .carte-large .visuel {
+      border-right: 1px solid var(--contour);
+      border-bottom: 0;
+    }
+    .carte-large .visuel :global(.visuel-image) {
+      height: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .carte-lien:hover :global(.visuel-image),
+    .carte-lien:is(:hover, :focus-visible) .lire svg {
+      scale: none;
+      translate: none;
+    }
   }
 </style>
+
+<script>
+  // Le visuel de la carte ouverte devient l'image d'ouverture de la page projet (transition native du navigateur).
+  document.querySelectorAll<HTMLElement>('.carte-lien').forEach((c) =>
+    c.addEventListener('click', () => {
+      const v = c.querySelector<HTMLElement>('.visuel')!;
+      v.style.setProperty('view-transition-name', 'couverture');
+      // Retour arrière : la page peut revenir telle quelle du cache.
+      addEventListener('pageshow', () => v.style.removeProperty('view-transition-name'), { once: true });
+    }),
+  );
+</script>

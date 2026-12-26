@@ -1,0 +1,50 @@
+---
+// Apparitions au défilement : [data-apparait] (un bloc) et [data-apparait="suite"] (ses enfants, l'un après l'autre).
+// Une seule fois par élément. Sans JavaScript, à l'impression ou en mouvement réduit, tout est visible d'emblée.
+---
+<style is:global>
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .js [data-apparait]:not([data-apparait='suite'], .vu),
+    .js [data-apparait='suite']:not(.vu) > * {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+    .js [data-apparait]:not([data-apparait='suite']),
+    .js [data-apparait='suite'] > * {
+      transition:
+        opacity 0.7s var(--sortie),
+        translate 0.8s var(--sortie);
+      transition-delay: calc(var(--k, 0) * 70ms);
+    }
+    /* Une fois arrivés, les éléments reprennent leurs propres transitions (survol). */
+    .js [data-apparait].fini,
+    .js [data-apparait='suite'].fini > * {
+      transition: none;
+    }
+    .js [data-apparait]:not(.vu):focus-within,
+    .js [data-apparait='suite']:not(.vu):focus-within > * {
+      opacity: 1;
+      translate: none;
+    }
+  }
+</style>
+
+<script>
+  const io = new IntersectionObserver(
+    (entrees) => {
+      for (const e of entrees) {
+        // Un bloc déjà dépassé (ancre, retour arrière) s'affiche aussi : rien ne reste caché au-dessus.
+        if (!e.isIntersecting && e.boundingClientRect.top > 0) continue;
+        const el = e.target as HTMLElement;
+        io.unobserve(el);
+        el.classList.add('vu');
+        setTimeout(() => el.classList.add('fini'), 900 + el.children.length * 70);
+      }
+    },
+    { rootMargin: '0px 0px -10% 0px' },
+  );
+  document.querySelectorAll<HTMLElement>('[data-apparait]').forEach((el) => {
+    if (el.dataset.apparait === 'suite') [...el.children].forEach((c, k) => (c as HTMLElement).style.setProperty('--k', String(k)));
+    io.observe(el);
+  });
+</script>
