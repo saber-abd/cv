@@ -10,4 +10,10 @@ export function getCv(lang: Lang): CvData {
   return CV[lang];
 }
 
-export type { CvData, Saut } from './types';
+/** « Français, italien, arabe » : en français et en italien, seule la première entrée garde sa majuscule. */
+export function enumerer(lang: Lang, xs: string[]): string {
+  if (lang === 'en') return xs.join(', ');
+  return xs.map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', ');
+}
+
+export type { Competence, CvData, Etape, Preuve } from './types';

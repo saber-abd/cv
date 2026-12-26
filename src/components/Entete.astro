@@ -1,7 +1,6 @@
 ---
 import SelecteurLangue from './SelecteurLangue.astro';
 import BasculeTheme from './BasculeTheme.astro';
-import Bandeau from './Bandeau.astro';
 import { localizedPath, type Lang, type RouteKey } from '../lib/path';
 import { t } from '../i18n';
 
@@ -12,67 +11,115 @@ interface Props {
 }
 const { lang, route, slug } = Astro.props;
 const accueil = localizedPath(lang, 'home');
+// `section` : repérée pendant la lecture de l'accueil. Sur une page projet, « Projets » est marqué d'office.
+const liens = [
+  { libelle: t(lang, 'nav.alternance'), href: `${accueil}#alternance`, section: 'alternance' },
+  { libelle: t(lang, 'nav.projets'), href: localizedPath(lang, 'projects'), section: 'projets', ici: route === 'projects' || route === 'project' },
+  { libelle: t(lang, 'nav.competences'), href: `${accueil}#competences`, section: 'competences' },
+  { libelle: t(lang, 'nav.parcours'), href: `${accueil}#parcours`, section: 'parcours' },
+  { libelle: t(lang, 'nav.contact'), href: `${accueil}#contact`, section: 'contact' },
+  { libelle: t(lang, 'nav.enBref'), href: localizedPath(lang, 'summary'), ici: route === 'summary' },
+];
 ---
-<header class="entete fixed inset-x-0 top-0 z-50">
+<header class="entete sans-impression sticky top-0 z-50 border-b border-line bg-bg">
   <div class="conteneur flex h-16 items-center justify-between gap-4">
-    <a href={accueil} class="flex items-center gap-2.5 font-medium tracking-tight no-underline" aria-label={`Saber ABBADI, ${t(lang, 'nav.accueil')}`}>
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" class="text-accent">
-        <path d="M4 20 7.5 6M11 20 7.5 6M5.2 14.5h4.6" fill="none" stroke="currentColor" stroke-width="1.5" />
-        <path d="M11.5 5.5c2.2 0 4 1.8 4 4M11.5 2c4.1 0 7.5 3.4 7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-      </svg>
-      <span>saber abbadi</span>
-    </a>
-    <div class="flex items-center gap-1 sm:gap-3">
-      <div class="hidden md:block">
-        <Bandeau lang={lang} route={route} slug={slug} />
-      </div>
-      <nav aria-label={t(lang, 'nav.menu')} class="hidden items-center gap-5 text-[0.9375rem] sm:flex md:hidden">
-        <a class="lien-souligne" href={localizedPath(lang, 'projects')}>{t(lang, 'nav.projets')}</a>
-        <a class="lien-souligne" href={`${accueil}#contact`}>{t(lang, 'nav.contact')}</a>
-      </nav>
-      <SelecteurLangue lang={lang} route={route} slug={slug} />
-      <button type="button" class="ouvrir-palette inline-flex items-center gap-1 rounded-[4px] border border-line px-2 py-1 font-mono text-xs text-muted transition-colors hover:text-fg" title={t(lang, 'palette.ouvrir')} aria-keyshortcuts="Control+K">
-        <span class="md:hidden" aria-hidden="true">{t(lang, 'nav.menu')}</span>
-        <span class="hidden md:inline" aria-hidden="true"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
-        <span class="sr-only">{t(lang, 'palette.ouvrir')}</span>
+    <a href={accueil} class="flex min-h-11 items-center font-semibold tracking-tight whitespace-nowrap no-underline" aria-label={`Saber ABBADI, ${t(lang, 'nav.accueil')}`}>Saber ABBADI</a>
+
+    <nav aria-label={t(lang, 'nav.menu')} class="liens hidden items-center gap-6 text-[0.9375rem] lg:flex">
+      {liens.map((l) => <a class="lien-nav" href={l.href} data-section={l.section} aria-current={l.ici ? 'page' : undefined}>{l.libelle}</a>)}
+    </nav>
+
+    <div class="flex items-center">
+      <div class="hidden sm:block"><SelecteurLangue lang={lang} route={route} slug={slug} /></div>
+      <button type="button" class="ouvrir-palette hidden size-11 place-items-center rounded-full text-muted transition-colors hover:text-fg lg:grid" title={`${t(lang, 'palette.ouvrir')} (Ctrl K)`} aria-label={t(lang, 'palette.ouvrir')} aria-keyshortcuts="Control+K">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7.75" cy="7.75" r="5.5" /><path d="m12 12 4 4" /></svg>
       </button>
       <BasculeTheme lang={lang} />
-      <slot />
+      <button type="button" class="ouvrir-menu ml-1 min-h-11 px-3 font-medium lg:hidden" aria-haspopup="dialog">{t(lang, 'nav.menu')}</button>
     </div>
   </div>
 </header>
 
+<dialog class="menu" aria-label={t(lang, 'nav.menu')}>
+  <div class="conteneur flex h-16 items-center justify-between">
+    <span class="font-semibold tracking-tight">Saber ABBADI</span>
+    <button type="button" class="fermer-menu min-h-11 px-3 font-medium">{t(lang, 'nav.fermer')}</button>
+  </div>
+  <nav class="conteneur" aria-label={t(lang, 'nav.menu')}>
+    {liens.map((l) => <a class="lien-menu" href={l.href} aria-current={l.ici ? 'page' : undefined}>{l.libelle}</a>)}
+  </nav>
+  <div class="conteneur pt-6 pb-10"><SelecteurLangue lang={lang} route={route} slug={slug} /></div>
+</dialog>
+
 <style>
-  .entete {
-    background: color-mix(in oklab, var(--bg) 92%, transparent);
-    border-bottom: 1px solid transparent;
-    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s;
+  .lien-nav {
+    padding-block: 0.6rem;
+    color: var(--muted);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 var(--accent);
+    transition:
+      color 0.2s,
+      box-shadow 0.2s;
   }
-  .entete[data-defile='true'] {
-    border-bottom-color: var(--line);
+  .lien-nav:hover {
+    color: var(--fg);
   }
-  .entete[data-menu='true'] {
+  .lien-nav[aria-current] {
+    color: var(--fg);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    overflow-y: auto;
+    border: 0;
     background: var(--bg);
-    border-bottom-color: var(--line);
+    color: var(--fg);
   }
-  .entete[data-cache='true']:not([data-menu]) {
-    transform: translateY(-100%);
+  .lien-menu {
+    display: block;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--line);
+    font-size: clamp(1.4rem, 6vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-decoration: none;
+  }
+  .lien-menu[aria-current] {
+    color: var(--accent);
+  }
+  /* Sans JavaScript le menu ne peut pas s'ouvrir : le pied de page garde tous les liens. */
+  :global(html:not(.js)) :is(.ouvrir-menu, .ouvrir-palette) {
+    display: none;
   }
 </style>
 
 <script>
-  // L'en-tête se cache en descendant et revient en remontant.
-  const entete = document.querySelector<HTMLElement>('.entete');
-  let dernier = scrollY;
-  addEventListener(
-    'scroll',
-    () => {
-      if (!entete) return;
-      const y = scrollY;
-      entete.dataset.defile = String(y > 8);
-      entete.dataset.cache = String(y > 240 && y > dernier && !entete.contains(document.activeElement));
-      dernier = y;
-    },
-    { passive: true },
-  );
+  const menu = document.querySelector<HTMLDialogElement>('dialog.menu');
+  document.querySelector('.ouvrir-menu')?.addEventListener('click', () => menu?.showModal());
+  menu?.querySelector('.fermer-menu')?.addEventListener('click', () => menu.close());
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.close()));
+  // Téléphone tourné ou fenêtre agrandie : la navigation complète revient, le menu se ferme.
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && menu?.close());
+
+  // Accueil : le lien de la section lue est marqué.
+  const liens = [...document.querySelectorAll<HTMLElement>('.lien-nav[data-section]')];
+  const sections = liens.map((l) => document.getElementById(l.dataset.section!)).filter((s) => s !== null);
+  if (sections.length > 1) {
+    const io = new IntersectionObserver(
+      (entrees) => {
+        for (const e of entrees) {
+          const lien = liens.find((l) => l.dataset.section === e.target.id);
+          if (e.isIntersecting) lien?.setAttribute('aria-current', 'location');
+          else lien?.removeAttribute('aria-current');
+        }
+      },
+      { rootMargin: '-45% 0px -54% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
 </script>

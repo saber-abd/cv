@@ -1,39 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
-import DefilementLisse from '../../components/DefilementLisse.astro';
-import IndicateurSaut from '../../components/IndicateurSaut.astro';
 import Heros from '../../components/accueil/Heros.astro';
-import Profil from '../../components/accueil/Profil.astro';
-import Parcours from '../../components/accueil/Parcours.astro';
 import Alternance from '../../components/accueil/Alternance.astro';
-import CartesEmpilees from '../../components/projets/CartesEmpilees.astro';
+import Projets from '../../components/accueil/Projets.astro';
 import Competences from '../../components/accueil/Competences.astro';
-import LanguesInterets from '../../components/accueil/LanguesInterets.astro';
+import Parcours from '../../components/accueil/Parcours.astro';
+import Profil from '../../components/accueil/Profil.astro';
 import Contact from '../../components/accueil/Contact.astro';
 import { LANGS, type Lang } from '../../lib/path';
-import { SAUTS } from '../../data/sauts';
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
 }
 const lang = Astro.params.lang as Lang;
-const sauts = SAUTS;
 ---
 <Base lang={lang} route="home">
-  <Heros lang={lang} ms={sauts[0].ms} />
-  <Profil lang={lang} ms={sauts[1].ms} />
-  <Parcours lang={lang} ms={sauts[2].ms} />
-  <Alternance lang={lang} ms={sauts[3].ms} />
-  <CartesEmpilees lang={lang} ms={sauts[4].ms} />
-  <Competences lang={lang} ms={sauts[5].ms} />
-  <LanguesInterets lang={lang} ms={sauts[6].ms} />
-  <Contact lang={lang} ms={sauts[7].ms} />
-  <IndicateurSaut lang={lang} />
-  <DefilementLisse />
+  <Heros lang={lang} />
+  <Alternance lang={lang} />
+  <Projets lang={lang} />
+  <Competences lang={lang} />
+  <Parcours lang={lang} />
+  <Profil lang={lang} />
+  <Contact lang={lang} />
 </Base>
-
-<script>
-  import { initReveal } from '../../lib/motion/reveal';
-  import { wireScroll } from '../../lib/motion/gsap';
-  initReveal();
-  wireScroll();
-</script>

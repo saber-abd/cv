@@ -6,7 +6,8 @@ import { z } from 'astro/zod';
 const projets = defineCollection({
   loader: glob({ pattern: '*/*.md', base: './src/content/projets' }),
   schema: ({ image }) =>
-    z.object({
+    z
+      .object({
       titre: z.string(),
       resume: z.string(),
       type: z.enum(['ecole', 'alternance', 'freelance', 'perso']),
@@ -17,12 +18,15 @@ const projets = defineCollection({
       techno: z.array(z.string()),
       ordre: z.number(),
       statut: z.enum(['termine', 'en-cours']),
-      couverture: image(),
+      /** Image de couverture, ou nom d'un schéma de src/data/schemas.ts : l'un des deux. */
+      couverture: image().optional(),
+      schema: z.string().optional(),
       couvertureAlt: z.string(),
       visuels: z.array(z.object({ src: image(), alt: z.string(), legende: z.string() })).default([]),
       terminal: z.string().optional(),
       lienExterne: z.object({ libelle: z.string(), url: z.string().url() }).optional(),
-    }),
+    })
+      .refine((p) => Boolean(p.couverture) !== Boolean(p.schema), 'Il faut soit couverture, soit schema.'),
 });
 
 export const collections = { projets };

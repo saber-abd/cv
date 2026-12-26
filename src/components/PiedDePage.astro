@@ -1,21 +1,37 @@
 ---
-import type { Lang } from '../lib/path';
+import { localizedPath, type Lang } from '../lib/path';
 import { t } from '../i18n';
-import { getCv } from '../data';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const cv = getCv(lang);
+const accueil = localizedPath(lang, 'home');
 const annee = new Date().getFullYear();
 ---
-<footer class="border-t border-line">
-  <div class="conteneur flex flex-col gap-6 py-10 text-[0.9375rem] text-muted md:flex-row md:items-end md:justify-between">
-    <div class="space-y-1">
-      <p class="text-fg">{cv.blagues.dns}</p>
-      <p>{t(lang, 'pied.credits')} Saber ABBADI, {annee}.</p>
-    </div>
-    <a href="#contenu" class="lien-souligne self-start md:self-auto">{t(lang, 'pied.haut')}</a>
+<footer class="sans-impression border-t border-line">
+  <div class="conteneur flex flex-col gap-6 py-8 text-[0.9375rem] text-muted lg:flex-row lg:items-center lg:justify-between">
+    <p>Saber ABBADI, {annee}. {t(lang, 'pied.credits')}</p>
+    <nav aria-label={t(lang, 'nav.accueil')} class="flex flex-wrap gap-x-6">
+      <a class="lien-pied" href={accueil}>{t(lang, 'nav.accueil')}</a>
+      <a class="lien-pied" href={localizedPath(lang, 'projects')}>{t(lang, 'nav.projets')}</a>
+      <a class="lien-pied" href={localizedPath(lang, 'summary')}>{t(lang, 'nav.enBref')}</a>
+      <a class="lien-pied" href={`${accueil}#contact`}>{t(lang, 'nav.contact')}</a>
+      <a class="lien-pied" href="#contenu">{t(lang, 'pied.haut')}</a>
+    </nav>
   </div>
 </footer>
+
+<style>
+  .lien-pied {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .lien-pied:hover {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+</style>

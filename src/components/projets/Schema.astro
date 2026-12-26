@@ -1,0 +1,120 @@
+---
+import { SCHEMAS } from '../../data/schemas';
+import type { Lang } from '../../lib/path';
+
+interface Props {
+  lang: Lang;
+  nom: string;
+  alt: string;
+  avecNote?: boolean;
+}
+const { lang, nom, alt, avecNote = false } = Astro.props;
+const s = SCHEMAS[nom];
+if (!s) throw new Error(`Schéma inconnu : ${nom}`);
+type Texte = string | Record<Lang, string>;
+const tx = (x: Texte) => (typeof x === 'string' ? x : x[lang]);
+// Hauteur du cadre : juste ce qu'il faut autour du premier et du dernier élément.
+const cadre = (cle: 'large' | 'etroite', largeur: number) => {
+  const legendes = (s.legendes ?? []).flatMap((l) => (l[cle] ? [l[cle]![1]] : []));
+  const haut = Math.min(...s.noeuds.map((n) => n[cle][1]), ...legendes.map((y) => y - 14)) - 6;
+  const bas = Math.max(...s.noeuds.map((n) => n[cle][1] + n[cle][3]), ...legendes) + 8;
+  return `0 ${haut} ${largeur} ${bas - haut}`;
+};
+const formes = [
+  { cle: 'large', cadre: cadre('large', 680) },
+  { cle: 'etroite', cadre: cadre('etroite', 360) },
+] as const;
+---
+<figure class="schema">
+  <div role="img" aria-label={alt}>
+    {formes.map(({ cle, cadre: vue }) => (
+      <svg class={`forme-${cle}`} viewBox={vue} aria-hidden="true">
+        {s.traits.map((t) => <path class:list={['trait', t.pointille && 'pointille']} d={t[cle]} />)}
+        {s.noeuds.map((n) => {
+          const [x, y, l, h] = n[cle];
+          return (
+            <g class="noeud">
+              <rect class:list={[n.pointille && 'pointille']} x={x} y={y} width={l} height={h} rx="4" />
+              <text class="titre" x={x + l / 2} y={y + h / 2 - 4}>{tx(n.titre)}</text>
+              <text class="detail" x={x + l / 2} y={y + h / 2 + 16}>{tx(n.detail)}</text>
+            </g>
+          );
+        })}
+        {(s.legendes ?? []).filter((l) => l[cle]).map((l) => <text class="legende" x={l[cle]![0]} y={l[cle]![1]}>{tx(l.texte)}</text>)}
+      </svg>
+    ))}
+  </div>
+  {avecNote && s.note && <figcaption>{tx(s.note)}</figcaption>}
+</figure>
+
+<style>
+  /* La disposition suit la largeur du schéma lui-même, pas celle de l'écran. */
+  .schema {
+    container-type: inline-size;
+    width: 100%;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+    font-family: var(--font-sans);
+  }
+  .forme-large {
+    display: none;
+    max-width: 56rem;
+  }
+  .forme-etroite {
+    max-width: 27rem;
+  }
+  @container (min-width: 580px) {
+    .forme-large {
+      display: block;
+    }
+    .forme-etroite {
+      display: none;
+    }
+  }
+  .trait {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.75;
+  }
+  rect {
+    fill: var(--bg);
+    stroke: var(--fg);
+    stroke-width: 1.25;
+  }
+  .pointille {
+    stroke-dasharray: 5 5;
+  }
+  text {
+    fill: var(--fg);
+    text-anchor: middle;
+  }
+  .titre {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .detail {
+    fill: var(--muted);
+    font-size: 13px;
+  }
+  /* Sur téléphone le dessin est réduit : texte un peu plus grand pour rester lisible. */
+  .forme-etroite .detail {
+    font-size: 14px;
+  }
+  /* Le texte posé sur un trait garde un liseré de la couleur du fond. */
+  .legende {
+    font-size: 13px;
+    paint-order: stroke;
+    stroke: var(--fond-schema, var(--bg-2));
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+  figcaption {
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+</style>

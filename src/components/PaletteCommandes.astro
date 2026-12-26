@@ -17,11 +17,11 @@ const autres = alternatePaths(route, slug);
 
 type Item = { libelle: string; groupe: string; href?: string; action?: 'theme' };
 const sections: [string, UiKey][] = [
-  ['profil', 'section.profil'],
-  ['parcours', 'section.parcours'],
   ['alternance', 'section.alternance'],
   ['projets', 'section.projets'],
   ['competences', 'section.competences'],
+  ['parcours', 'section.parcours'],
+  ['profil', 'section.profil'],
   ['langues', 'section.langues'],
   ['contact', 'section.contact'],
 ];
@@ -29,13 +29,14 @@ const capitale = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const items: Item[] = [
   ...sections.map(([id, cle]) => ({ libelle: capitale(t(lang, cle)), groupe: t(lang, 'palette.sections'), href: `${accueil}#${id}` })),
   ...projets.map((p) => ({ libelle: p.data.titre, groupe: t(lang, 'palette.projets'), href: localizedPath(lang, 'project', p.slug) })),
+  { libelle: t(lang, 'bref.titre'), groupe: t(lang, 'palette.actions'), href: localizedPath(lang, 'summary') },
   { libelle: t(lang, 'palette.theme'), groupe: t(lang, 'palette.actions'), action: 'theme' },
   { libelle: t(lang, 'contact.cv'), groupe: t(lang, 'palette.actions'), href: pdfPour(lang) },
   ...LANGS.filter((l) => l !== lang).map((l) => ({ libelle: `${t(lang, 'palette.langue')} ${noms[l]}`, groupe: t(lang, 'palette.actions'), href: autres[l] })),
 ];
 const listeProjets = projets.map((p) => ({ slug: p.slug, titre: p.data.titre }));
 ---
-<dialog class="palette" data-lenis-prevent aria-label={t(lang, 'palette.ouvrir')} data-lang={lang} data-projets={JSON.stringify(listeProjets)} data-pdf={pdfPour(lang)}>
+<dialog class="palette" aria-label={t(lang, 'palette.ouvrir')} data-lang={lang} data-projets={JSON.stringify(listeProjets)} data-pdf={pdfPour(lang)}>
   <input
     class="palette-champ"
     type="text"
@@ -116,8 +117,7 @@ const listeProjets = projets.map((p) => ({ slug: p.slug, titre: p.data.titre }))
     box-shadow: inset 2px 0 0 var(--accent);
   }
   .palette-groupe {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--muted);
     white-space: nowrap;
   }
@@ -183,10 +183,8 @@ const listeProjets = projets.map((p) => ({ slug: p.slug, titre: p.data.titre }))
       terminal.textContent = '';
       filtrer();
       palette.showModal();
-      window.lenis?.stop();
       champ.focus();
     };
-    palette.addEventListener('close', () => window.lenis?.start());
     const activer = (o?: HTMLLIElement) => {
       if (!o) return;
       if (o.dataset.action === 'theme') {

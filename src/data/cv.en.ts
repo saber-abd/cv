@@ -5,6 +5,7 @@ export const cvEn: CvData = {
   nom: 'Saber ABBADI',
   titre: 'Network & Telecommunications Engineering Student, Master’s degree (apprenticeship at Orange)',
   dispo: 'Available from September 2027 for a graduate engineering role.',
+  pratique: ['Toulouse, France', 'EU citizen (Italian)'],
   profil:
     'Final-year Master’s student in Telecommunications and Computer Networks, working as an apprentice at Orange since 2025. Versatile profile: I have worked on networks, telecoms, security, data and software development, and I adapt quickly to new environments and tools. Advanced user of generative AI to organise and speed up my work.',
   atouts: [
@@ -36,17 +37,16 @@ export const cvEn: CvData = {
     {
       titre: 'Curiosity',
       texte: 'I like to understand how the tools and systems I use actually work.',
-      exemple: 'I repair computer hardware in my spare time: taking things apart is still the best tutorial.',
+      exemple: 'I repair computer hardware in my spare time: taking a machine apart helps me understand how it works.',
     },
   ],
-  sauts: [
+  etapes: [
     {
       annee: '2021 - 2024',
       titre: 'Computer Science (first and second year)',
       lieu: 'University of Toulouse III - Paul Sabatier',
       statut: 'termine',
       detail: 'The foundations: programming, algorithms, systems.',
-      latence: 4,
     },
     {
       annee: '2024 - 2025',
@@ -54,7 +54,6 @@ export const cvEn: CvData = {
       lieu: 'UPSSITECH, University of Toulouse III',
       statut: 'termine',
       detail: 'Computer science, networks and telecoms: the turn towards networking.',
-      latence: 9,
     },
     {
       annee: '2025 - 2026',
@@ -62,7 +61,6 @@ export const cvEn: CvData = {
       lieu: 'UPSSITECH and Orange, Toulouse',
       statut: 'termine',
       detail: 'Started my apprenticeship in Orange’s Transmission department alongside the Master’s.',
-      latence: 14,
     },
     {
       annee: '2026 - 2027',
@@ -70,7 +68,6 @@ export const cvEn: CvData = {
       lieu: 'UPSSITECH, University of Toulouse III',
       statut: 'en-cours',
       detail: 'Final year: information security, distributed systems, reliability engineering, ITIL 4.',
-      latence: 21,
     },
     {
       annee: 'Sep 2027',
@@ -78,7 +75,6 @@ export const cvEn: CvData = {
       lieu: 'Networks, telecoms, security or data',
       statut: 'a-venir',
       detail: 'Looking for a team where I can keep learning and be useful.',
-      latence: 0,
     },
   ],
   alternance: {
@@ -103,19 +99,105 @@ export const cvEn: CvData = {
         texte: 'Used generative AI within a secure corporate framework (data confidentiality, usage quotas).',
       },
     ],
-    legendeIllustration: 'Illustrations, not the real tool: Orange’s data stays at Orange.',
   },
   competences: {
-    pratique: ['Power BI', 'SQL', 'Python', 'Java', 'Excel', 'Git/GitHub', 'Generative AI', 'Project management'],
+    pratique: [
+      {
+        nom: 'Power BI',
+        preuves: [
+          { texte: 'Dashboards for the microwave link inventory, end-of-support equipment and KPIs, used by the team.', lien: 'alternance' },
+        ],
+      },
+      {
+        nom: 'SQL',
+        preuves: [
+          { texte: 'Self-taught, along with data modelling, for the dashboards.', lien: 'alternance' },
+          { texte: 'Statistics computed in SQL, and ticket assignment protected by a transaction.', lien: 'java-rmi' },
+          { texte: 'Access rights enforced in PostgreSQL with row-level rules.', lien: 'plateforme-reservation' },
+        ],
+      },
+      {
+        nom: 'Python',
+        preuves: [
+          { texte: 'SMTP and POP3 servers written with the standard library, one thread per client.', lien: 'messagerie-python' },
+        ],
+      },
+      {
+        nom: 'Java',
+        preuves: [
+          { texte: 'Client/server application in Java RMI, reworked over four versions.', lien: 'java-rmi' },
+        ],
+      },
+      { nom: 'Excel', preuves: [] },
+      {
+        nom: 'Git/GitHub',
+        preuves: [
+          { texte: 'Reviewed pull requests and automatic checks with GitHub Actions.', lien: 'infra-securisee' },
+          { texte: 'Set up the project’s four repositories.', lien: 'java-rmi' },
+        ],
+      },
+      {
+        nom: 'Generative AI',
+        preuves: [
+          { texte: 'Used within a secure framework: data confidentiality, usage quotas.', lien: 'alternance' },
+          { texte: 'Agents guided by context files, written rules and tests.', lien: 'plateforme-reservation' },
+          { texte: 'Review of the team’s documents with a knowledge graph.', lien: 'infra-securisee' },
+        ],
+      },
+      {
+        nom: 'Project management',
+        preuves: [
+          { texte: 'Master’s year 2 simulation: project lead of a team of 4, response to a call for tenders with schedule and risk tracking.' },
+          { texte: 'Link between the sub-teams of a 16-student group.', lien: 'infra-securisee' },
+        ],
+      },
+    ],
     notions: [
-      'Networking (TCP/IP, VLAN, routing)',
-      'Linux',
-      'Windows Server / Active Directory',
-      'Virtualisation',
-      'Information security',
-      'Telecoms (microwave links, mobile networks)',
-      'Go',
-      'ITIL 4',
+      {
+        nom: 'Networking (TCP/IP, VLAN, routing)',
+        preuves: [
+          { texte: 'Matrix of allowed flows between zones, configuration of the routing and firewall VM.', lien: 'infra-securisee' },
+          { texte: 'Network sizing study in Master’s year 1: Wi-Fi and IP telephony.' },
+        ],
+      },
+      {
+        nom: 'Linux',
+        preuves: [
+          { texte: 'Ansible hardening role: key-based SSH, nftables firewall, centralised logs.', lien: 'infra-securisee' },
+        ],
+      },
+      { nom: 'Windows Server / Active Directory', preuves: [] },
+      {
+        nom: 'Virtualisation',
+        preuves: [
+          { texte: 'Virtual machines on KVM and Proxmox, created with Terraform and cloud-init.', lien: 'infra-securisee' },
+        ],
+      },
+      {
+        nom: 'Information security',
+        preuves: [
+          { texte: 'Default-deny firewall and a web server published without any open inbound port.', lien: 'infra-securisee' },
+          { texte: 'Cyber crisis simulation in Master’s year 2, in a team of three.' },
+        ],
+      },
+      {
+        nom: 'Telecoms (microwave links, mobile networks)',
+        preuves: [
+          { texte: 'Microwave links in Orange’s Transmission department.', lien: 'alternance' },
+        ],
+      },
+      {
+        nom: 'Go',
+        preuves: [
+          { texte: 'Internal tool grouping data-processing and backup scripts.', lien: 'alternance' },
+        ],
+      },
+      {
+        nom: 'ITIL 4',
+        preuves: [
+          { texte: 'Module taken in Master’s year 2.' },
+        ],
+      },
     ],
   },
   langues: [
@@ -126,9 +208,6 @@ export const cvEn: CvData = {
   ],
   interets: ['Computer hardware repair', 'Hiking (Pyrenees)', 'Boxing and Muay Thai'],
   blagues: {
-    dns: 'If something doesn’t load, it’s DNS. It’s always DNS.',
-    traceroute: '* * *  you, maybe?',
-    boxe: 'Boxing and Muay Thai: handy for taking report reviews on the chin.',
     sudo: 'Nice try. Just send me an email.',
     quatreCentQuatre: 'This packet got lost somewhere between two routers.',
   },

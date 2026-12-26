@@ -9,7 +9,7 @@ duree: Da ottobre a dicembre 2026
 techno: [Ansible, OpenTofu / Terraform, cloud-init, nftables, pfSense, Cloudflare Tunnel, GitHub Actions, Proxmox, KVM]
 ordre: 1
 statut: en-cours
-couverture: ../../../assets/projets/infra-securisee/architecture.png
+schema: infra-securisee
 couvertureAlt: Schema della catena di deployment, dal repository Git a due piattaforme di virtualizzazione, poi Ansible che applica la stessa configurazione ovunque.
 visuels:
   - src: ../../../assets/projets/infra-securisee/hld-vue-cible.png

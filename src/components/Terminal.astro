@@ -16,7 +16,7 @@ const { lang, titre, lignes, legende, invite = '$ ' } = Astro.props;
   <div class="terminal" data-etat="fixe" style={`--invite: ${JSON.stringify(invite)}`}>
     <div class="terminal-barre">
       <span class="font-mono text-xs text-muted">{titre}</span>
-      <button type="button" class="terminal-rejouer font-mono text-xs">{t(lang, 'terminal.rejouer')}</button>
+      <button type="button" class="terminal-rejouer min-h-11 px-2 text-sm">{t(lang, 'terminal.rejouer')}</button>
     </div>
     <pre class="terminal-corps" tabindex="0" aria-label={titre}><code>{lignes.map((l) => (
       <span class:list={['tl', `tl-${l.genre}`]} data-pause={l.pause}>{l.texte}</span>
@@ -28,7 +28,7 @@ const { lang, titre, lignes, legende, invite = '$ ' } = Astro.props;
 <style>
   .terminal {
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 4px;
     background: var(--bg-2);
     overflow: hidden;
   }
@@ -37,7 +37,7 @@ const { lang, titre, lignes, legende, invite = '$ ' } = Astro.props;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.6rem 0.9rem;
+    padding: 0 0.4rem 0 0.9rem;
     border-bottom: 1px solid var(--line);
   }
   .terminal-rejouer {

@@ -4,9 +4,10 @@ import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Terminal from '../../../components/Terminal.astro';
 import Visionneuse from '../../../components/projets/Visionneuse.astro';
-import DefilementLisse from '../../../components/DefilementLisse.astro';
+import Schema from '../../../components/projets/Schema.astro';
 import { getProjets, projetSuivant, type ProjetEntry } from '../../../lib/projets';
 import { LANGS, SEGMENT_PROJETS, localizedPath, type Lang } from '../../../lib/path';
+import { sommaire } from '../../../lib/sommaire';
 import { terminaux } from '../../../data/terminaux';
 import { t, type UiKey } from '../../../i18n';
 
@@ -22,7 +23,7 @@ export async function getStaticPaths() {
 const { projet } = Astro.props as { projet: ProjetEntry };
 const lang = Astro.params.lang as Lang;
 const d = projet.data;
-const { Content } = await render(projet);
+const { Content, headings } = await render(projet);
 const suivant = await projetSuivant(lang, projet.slug);
 const grands = await Promise.all(d.visuels.map((v) => getImage({ src: v.src, width: 1800, format: 'webp' })));
 const session = d.terminal ? terminaux[d.terminal] : undefined;
@@ -32,103 +33,157 @@ const meta: [UiKey, string][] = [
   ['projet.role', d.role],
 ];
 if (d.duree) meta.push(['projet.duree', d.duree]);
+const entrees = sommaire(headings, [
+  d.visuels.length > 0 && { id: 'visuels', texte: t(lang, 'projet.visuels') },
+  session !== undefined && { id: 'session', texte: t(lang, 'projet.terminal') },
+]);
 ---
 <Base lang={lang} route="project" slug={projet.slug} title={d.titre} description={d.resume}>
   <article>
-    <header class="conteneur pt-32 md:pt-40">
-      <a href={localizedPath(lang, 'projects')} class="lien-souligne text-sm text-muted">{t(lang, 'projet.retour')}</a>
-      <p class="mt-10 flex flex-wrap gap-x-3 text-sm text-muted">
+    <header class="conteneur pt-8 md:pt-12">
+      <a href={localizedPath(lang, 'projects')} class="lien-souligne inline-flex min-h-11 items-center text-muted">{t(lang, 'projet.retour')}</a>
+      <p class="mt-6 flex flex-wrap gap-x-4 text-muted md:mt-8">
         <span>{t(lang, `projets.type.${d.type}` as UiKey)}</span>
-        {d.statut === 'en-cours' && <span class="text-accent">{t(lang, 'projet.statut.enCours')}</span>}
+        {d.statut === 'en-cours' && <span class="font-medium text-accent">{t(lang, 'projet.statut.enCours')}</span>}
       </p>
-      <h1 class="mt-3 max-w-[20ch] text-[clamp(2.5rem,6vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.04em]">{d.titre}</h1>
-      <p class="mt-6 max-w-[46ch] font-serif text-[clamp(1.3rem,2vw,1.7rem)] leading-snug">{d.resume}</p>
+      <h1 class="mt-2 max-w-[20ch] text-[clamp(2.4rem,6vw,5rem)] font-semibold leading-[1] tracking-[-0.045em]">{d.titre}</h1>
+      <p class="chapo mt-6 max-w-[52ch]">{d.resume}</p>
 
-      <dl class="mt-12 grid gap-x-8 gap-y-5 border-t border-line pt-6 text-[0.9375rem] sm:grid-cols-2 lg:grid-cols-4">
+      <dl class="mt-10 grid gap-x-10 gap-y-5 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
         {meta.map(([cle, valeur]) => (
           <div>
-            <dt class="text-muted">{t(lang, cle)}</dt>
-            <dd class="mt-1">{valeur}</dd>
+            <dt class="text-[0.9375rem] text-muted">{t(lang, cle)}</dt>
+            <dd class="mt-0.5">{valeur}</dd>
           </div>
         ))}
         <div class="sm:col-span-2 lg:col-span-4">
-          <dt class="text-muted">{t(lang, 'projet.techno')}</dt>
-          <dd class="mt-2 flex flex-wrap gap-2">
-            {d.techno.map((x) => <span class="rounded-[3px] border border-line px-2 py-0.5 font-mono text-[0.8125rem]">{x}</span>)}
-          </dd>
+          <dt class="text-[0.9375rem] text-muted">{t(lang, 'projet.techno')}</dt>
+          <dd class="mt-0.5">{d.techno.join(', ')}</dd>
         </div>
       </dl>
     </header>
 
-    <figure class="conteneur mt-14">
-      <Picture
-        src={d.couverture}
-        formats={['avif', 'webp']}
-        widths={[640, 1200, 1800]}
-        sizes="(min-width: 1344px) 84rem, 94vw"
-        alt={d.couvertureAlt}
-        class="aspect-[16/10] w-full rounded-[4px] border border-line object-cover"
-        style={`view-transition-name: couv-${projet.slug}`}
-        loading="eager"
-        fetchpriority="high"
-      />
-    </figure>
+    <div class="conteneur mt-12">
+      {d.schema ? (
+        <div class="cadre-schema"><Schema lang={lang} nom={d.schema} alt={d.couvertureAlt} avecNote /></div>
+      ) : (
+        <Picture
+          src={d.couverture!}
+          formats={['avif', 'webp']}
+          widths={[640, 1200, 1800]}
+          sizes="(min-width: 1360px) 80rem, 94vw"
+          alt={d.couvertureAlt}
+          class="aspect-[16/10] w-full rounded-[4px] border border-line object-cover object-top"
+          loading="eager"
+          fetchpriority="high"
+        />
+      )}
+    </div>
 
-    <div class="conteneur grid gap-12 py-20 lg:grid-cols-12">
-      <div class="prose-projet lg:col-span-7 lg:col-start-3">
-        <Content />
+    <div class="conteneur grid gap-x-10 gap-y-8 py-14 md:py-20 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <nav class="sommaire border-b border-line pb-4 lg:border-0 lg:pb-0 self-start lg:sticky lg:top-24" aria-labelledby="titre-sommaire">
+        <h2 id="titre-sommaire" class="mb-1 font-semibold">{t(lang, 'projet.sommaire')}</h2>
+        <div class="flex flex-wrap gap-x-6 lg:block">
+          {entrees.map((e) => <a class="lien-sommaire" href={`#${e.id}`}>{e.texte}</a>)}
+        </div>
+      </nav>
+
+      <div class="min-w-0">
+        <div class="prose-projet"><Content /></div>
+
+        {d.visuels.length > 0 && (
+          <section class="mt-16" id="visuels" aria-labelledby="titre-visuels">
+            <h2 id="titre-visuels" class="titre-ajout">{t(lang, 'projet.visuels')}</h2>
+            <div class="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2">
+              {d.visuels.map((v, i) => (
+                <figure>
+                  <button
+                    type="button"
+                    class="block w-full cursor-zoom-in overflow-hidden rounded-[4px] border border-line bg-white"
+                    data-visionneuse={grands[i].src}
+                    data-alt={v.alt}
+                    data-legende={v.legende}
+                    aria-label={`${t(lang, 'projet.agrandir')} : ${v.legende}`}
+                  >
+                    <Picture src={v.src} formats={['avif', 'webp']} widths={[480, 900]} sizes="(min-width: 1024px) 30rem, (min-width: 640px) 45vw, 92vw" alt={v.alt} class="aspect-[16/10] w-full object-cover object-top" loading="lazy" decoding="async" />
+                  </button>
+                  <figcaption class="mt-3 text-[0.9375rem] text-muted">{v.legende}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {session && (
+          <section class="mt-16" id="session" aria-labelledby="titre-terminal">
+            <h2 id="titre-terminal" class="titre-ajout">{t(lang, 'projet.terminal')}</h2>
+            <div class="mt-6"><Terminal lang={lang} titre={projet.slug} lignes={session.lignes} invite={session.invite} /></div>
+          </section>
+        )}
+
+        {d.lienExterne && <a class="bouton bouton-plein mt-12" href={d.lienExterne.url} rel="noopener">{d.lienExterne.libelle}</a>}
       </div>
     </div>
 
-    {d.visuels.length > 0 && (
-      <section class="conteneur pb-16" aria-labelledby="titre-visuels">
-        <h2 id="titre-visuels" class="text-2xl font-semibold tracking-tight">{t(lang, 'projet.visuels')}</h2>
-        <div class="mt-8 grid gap-6 md:grid-cols-2">
-          {d.visuels.map((v, i) => (
-            <figure>
-              <button
-                type="button"
-                class="block w-full overflow-hidden rounded-[4px] border border-line bg-white"
-                data-visionneuse={grands[i].src}
-                data-alt={v.alt}
-                data-legende={v.legende}
-                aria-label={`${t(lang, 'projet.agrandir')} : ${v.legende}`}
-              >
-                <Picture src={v.src} formats={['avif', 'webp']} widths={[480, 900]} sizes="(min-width: 768px) 45vw, 92vw" alt={v.alt} class="aspect-[16/10] w-full object-cover object-top" loading="lazy" decoding="async" />
-              </button>
-              <figcaption class="mt-3 text-sm text-muted">{v.legende}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-    )}
-
-    {session && (
-      <section class="conteneur pb-16" aria-labelledby="titre-terminal">
-        <h2 id="titre-terminal" class="text-2xl font-semibold tracking-tight">{t(lang, 'projet.terminal')}</h2>
-        <div class="mt-8"><Terminal lang={lang} titre={projet.slug} lignes={session.lignes} invite={session.invite} /></div>
-      </section>
-    )}
-
-    {d.lienExterne && (
-      <p class="conteneur pb-16"><a class="lien-souligne text-lg" href={d.lienExterne.url} rel="noopener">{d.lienExterne.libelle}</a></p>
-    )}
-
     <nav class="border-t border-line" aria-label={t(lang, 'projet.suivant')}>
-      <a href={localizedPath(lang, 'project', suivant.slug)} class="projet-suivant conteneur group block py-20 no-underline">
-        <span class="text-sm text-muted">{t(lang, 'projet.suivant')}</span>
-        <span class="mt-3 block text-[clamp(2rem,5vw,4.25rem)] font-semibold leading-[1] tracking-[-0.035em] transition-colors group-hover:text-accent">{suivant.data.titre}</span>
+      <a href={localizedPath(lang, 'project', suivant.slug)} class="projet-suivant conteneur group block py-14 no-underline md:py-20">
+        <span class="text-muted">{t(lang, 'projet.suivant')}</span>
+        <span class="mt-2 block text-balance text-[clamp(1.75rem,4.5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.04em] transition-colors group-hover:text-accent">{suivant.data.titre}</span>
       </a>
     </nav>
   </article>
   <Visionneuse lang={lang} />
-  <DefilementLisse />
 </Base>
 
+<script>
+  // Sommaire : la partie en cours de lecture est marquée.
+  const liens = [...document.querySelectorAll<HTMLAnchorElement>('.lien-sommaire')];
+  const cibles = liens.map((l) => document.getElementById(decodeURIComponent(l.hash.slice(1))));
+  let prevu = 0;
+  const marquer = () => {
+    prevu = 0;
+    let actif = 0;
+    cibles.forEach((c, i) => c && c.getBoundingClientRect().top < innerHeight * 0.35 && (actif = i));
+    liens.forEach((l, i) => (i === actif ? l.setAttribute('aria-current', 'location') : l.removeAttribute('aria-current')));
+  };
+  addEventListener('scroll', () => (prevu ||= requestAnimationFrame(marquer)), { passive: true });
+  marquer();
+</script>
+
 <style>
+  .cadre-schema {
+    padding: clamp(0.75rem, 3vw, 3rem);
+    border-radius: 4px;
+    background: var(--bg-2);
+  }
+  .titre-ajout {
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .lien-sommaire {
+    display: block;
+    padding-block: 0.6rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .lien-sommaire:hover {
+    color: var(--fg);
+  }
+  .lien-sommaire[aria-current] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  /* Les blocs de code défilent dans leur cadre ; un mot long ne doit pas élargir la page. */
+  .prose-projet {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
   .prose-projet :global(h2) {
     margin-top: 3.5rem;
-    font-size: 1.6rem;
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    line-height: 1.15;
     font-weight: 600;
     letter-spacing: -0.02em;
   }
@@ -171,7 +226,7 @@ if (d.duree) meta.push(['projet.duree', d.duree]);
     margin-top: 1.5rem;
     padding: 1.1rem 1.2rem;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 4px;
     overflow-x: auto;
     font-family: var(--font-mono);
     font-size: 0.8125rem;

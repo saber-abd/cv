@@ -11,7 +11,7 @@ const { lang, route, slug } = Astro.props;
 const liens = alternatePaths(route, slug);
 const noms: Record<Lang, string> = { fr: 'Français', en: 'English', it: 'Italiano' };
 ---
-<nav aria-label={t(lang, 'langue.label')} class="flex items-center gap-1 font-mono text-[0.8125rem]">
+<nav aria-label={t(lang, 'langue.label')} class="flex items-center text-sm">
   {LANGS.map((l) => (
     <a
       href={liens[l]}
@@ -20,8 +20,8 @@ const noms: Record<Lang, string> = { fr: 'Français', en: 'English', it: 'Italia
       title={noms[l]}
       aria-current={l === lang ? 'true' : undefined}
       class:list={[
-        'rounded-sm px-1.5 py-1 no-underline transition-colors',
-        l === lang ? 'text-fg' : 'text-muted hover:text-fg',
+        'grid min-h-11 min-w-9 place-items-center rounded-sm no-underline transition-colors',
+        l === lang ? 'font-semibold text-fg' : 'text-muted hover:text-fg',
       ]}
     >{l.toUpperCase()}</a>
   ))}
