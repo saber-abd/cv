@@ -27,7 +27,7 @@ const formes = [
   { cle: 'etroite', cadre: cadre('etroite', 360) },
 ] as const;
 ---
-<figure class="schema" data-anime={fige ? undefined : ''}>
+<figure class:list={['schema', fige && 'fige']} data-anime={fige ? undefined : ''}>
   <div role="img" aria-label={alt}>
     {formes.map(({ cle, cadre: vue }) => (
       <svg class={`forme-${cle}`} viewBox={vue} aria-hidden="true">
@@ -81,6 +81,13 @@ const formes = [
     .forme-etroite {
       display: none;
     }
+  }
+  /* Aperçu du menu : toujours la forme large, son cadre est en paysage. */
+  .fige .forme-large {
+    display: block;
+  }
+  .fige .forme-etroite {
+    display: none;
   }
   .trait {
     fill: none;

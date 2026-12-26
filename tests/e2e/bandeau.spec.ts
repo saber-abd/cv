@@ -61,6 +61,19 @@ test.describe('menu déroulant (ordinateur)', () => {
     await expect(page.locator('.bandeau')).toHaveAttribute('data-ouvert', 'false');
   });
 
+  for (const width of [1024, 1280, 1920]) {
+    test(`l’aperçu montre le schéma en entier (${width} px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('fr/');
+      await page.locator('.bandeau .lien-nav').nth(1).hover();
+      await page.locator('.projet-lien').nth(2).hover();
+      const cadre = (await page.locator('.apercus').boundingBox())!;
+      const dessin = (await page.locator('.apercu').nth(2).locator('svg:visible').boundingBox())!;
+      expect(dessin.y).toBeGreaterThanOrEqual(cadre.y);
+      expect(dessin.y + dessin.height).toBeLessThanOrEqual(cadre.y + cadre.height);
+    });
+  }
+
   test('écran bas : le groupe tient dans la fenêtre', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 500 });
     await page.goto('it/');
