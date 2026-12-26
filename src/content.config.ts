@@ -26,6 +26,10 @@ const projets = defineCollection({
       terminal: z.string().optional(),
       /** Photo d'illustration, signalée comme telle sous l'image. */
       illustration: z.object({ src: image(), alt: z.string() }).optional(),
+      /** Vidéo en tête du texte (public/video/), à la place d'une photo d'illustration. */
+      film: z.object({ nom: z.string(), affiche: image(), legende: z.string() }).optional(),
+      /** Courtes vidéos muettes : les gestes d'une démo, par exemple. */
+      sequences: z.array(z.object({ nom: z.string(), affiche: image(), legende: z.string() })).default([]),
       /** Autres schémas de src/data/schemas.ts, montrés sous le texte. */
       schemas: z.array(z.object({ nom: z.string(), titre: z.string(), alt: z.string() })).default([]),
       /** Échange de messages de src/data/echanges.ts. */

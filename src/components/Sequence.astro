@@ -34,6 +34,7 @@ const image = await getImage({ src: affiche, width: 1280, format: 'webp' });
   .cadre-video {
     position: relative;
     overflow: hidden;
+    border: 1px solid var(--line);
     border-radius: 6px;
     background: var(--bg-2);
     aspect-ratio: var(--format, 16 / 9);
@@ -61,6 +62,7 @@ const image = await getImage({ src: affiche, width: 1280, format: 'webp' });
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
+    border: 1px solid var(--line);
     border-radius: 6px;
     background: var(--bg);
     color: var(--fg);
