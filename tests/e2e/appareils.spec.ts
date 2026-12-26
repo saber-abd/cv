@@ -61,12 +61,13 @@ test('téléphone : boutons et liens principaux font au moins 44 px de haut', as
   }
 });
 
-test('téléphone : le schéma garde un texte lisible (11 px au moins)', async ({ page }) => {
+test('téléphone : les schémas gardent un texte lisible (11 px au moins)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('fr/projets/infra-securisee/');
-  const taille = await page.locator('main .schema .forme-etroite').evaluate((s) => (14 * s.getBoundingClientRect().width) / (s as unknown as SVGSVGElement).viewBox.baseVal.width);
-  await expect(page.locator('main .schema .forme-large')).toBeHidden();
-  expect(taille).toBeGreaterThanOrEqual(11);
+  const tailles = await page.locator('main .schema .forme-etroite').evaluateAll((l) => l.map((s) => (14 * s.getBoundingClientRect().width) / (s as unknown as SVGSVGElement).viewBox.baseVal.width));
+  await expect(page.locator('main .schema .forme-large:visible')).toHaveCount(0);
+  expect(tailles).toHaveLength(3);
+  expect(Math.min(...tailles)).toBeGreaterThanOrEqual(11);
 });
 
 test.describe('au doigt, sur un vrai profil de téléphone', () => {

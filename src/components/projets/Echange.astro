@@ -1,0 +1,172 @@
+---
+import { ECHANGES } from '../../data/echanges';
+import type { Lang } from '../../lib/path';
+import { t } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  nom: string;
+}
+const { lang, nom } = Astro.props;
+const etapes = ECHANGES[nom];
+if (!etapes) throw new Error(`Échange inconnu : ${nom}`);
+let rang = 0;
+---
+<div class="echange bloc" data-echange>
+  <div class="tetes" aria-hidden="true">
+    <span>{t(lang, 'projet.echange.client')}</span>
+    <span>{t(lang, 'projet.echange.serveur')}</span>
+  </div>
+  <ol>
+    {etapes.map((e) => (
+      <li>
+        <p class="sens" style={`--r:${rang}`}>{e.sens[lang]}</p>
+        <div class="lignes">
+          {e.client && (
+            <p class="message" style={`--r:${rang++}`}>
+              <span class="sr-only">{t(lang, 'projet.echange.client')} : </span><code>{e.client}</code>
+            </p>
+          )}
+          <p class="message retour" style={`--r:${rang++}`}>
+            <span class="sr-only">{t(lang, 'projet.echange.serveur')} : </span><code>{e.serveur}</code>
+          </p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <button type="button" class="revoir lien-souligne" hidden>{t(lang, 'projet.echange.revoir')}</button>
+</div>
+
+<style>
+  .echange {
+    --notes: 0px;
+    padding: 1.25rem 1rem;
+  }
+  .tetes {
+    display: flex;
+    justify-content: space-between;
+    margin-left: var(--notes);
+    font-weight: 600;
+  }
+  ol {
+    margin-top: 0.75rem;
+  }
+  .sens {
+    padding: 0.9rem 0.75rem 0.1rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  /* Les deux filets verticaux : le client à gauche, le serveur à droite. */
+  .lignes,
+  .sens {
+    border-inline: 1.5px solid var(--line);
+  }
+  .message {
+    position: relative;
+    padding: 0.55rem 0.75rem 0.5rem;
+    border-bottom: 1.75px solid var(--accent);
+    font-size: 0.875rem;
+  }
+  .message code {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+  .message::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -5.4px;
+    border-block: 5px solid transparent;
+    border-left: 9px solid var(--accent);
+  }
+  .retour {
+    border-bottom-style: dashed;
+    border-bottom-color: var(--muted);
+    text-align: right;
+  }
+  .retour::after {
+    right: auto;
+    left: 0;
+    border-left: 0;
+    border-right: 9px solid var(--muted);
+  }
+  .revoir {
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    cursor: pointer;
+  }
+  @media (min-width: 768px) {
+    .echange {
+      --notes: 15rem;
+      padding: 1.75rem 2rem;
+    }
+    li {
+      display: grid;
+      grid-template-columns: var(--notes) minmax(0, 1fr);
+    }
+    .sens {
+      padding: 0.6rem 1.5rem 0.6rem 0;
+      border: 0;
+    }
+  }
+  /* Chaque message part de celui qui parle ; il reste écrit une fois arrivé. */
+  @media (prefers-reduced-motion: no-preference) {
+    .echange[data-etat='attente'] :is(.message, .sens) {
+      opacity: 0;
+    }
+    .echange[data-etat='joue'] .message {
+      animation: envoyer 0.45s var(--entree-sortie) calc(var(--r) * 420ms) backwards;
+    }
+    .echange[data-etat='joue'] .retour {
+      animation-name: repondre;
+    }
+    .echange[data-etat='joue'] .sens {
+      animation: montrer 0.45s calc(var(--r) * 420ms) backwards;
+    }
+  }
+  @keyframes envoyer {
+    from {
+      clip-path: inset(0 100% -6px 0);
+    }
+    to {
+      clip-path: inset(0 0 -6px 0);
+    }
+  }
+  @keyframes repondre {
+    from {
+      clip-path: inset(0 0 -6px 100%);
+    }
+    to {
+      clip-path: inset(0 0 -6px 0);
+    }
+  }
+  @keyframes montrer {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-echange]').forEach((bloc) => {
+      const jouer = () => {
+        bloc.dataset.etat = 'attente';
+        void bloc.offsetWidth; // relance les animations CSS
+        bloc.dataset.etat = 'joue';
+      };
+      bloc.dataset.etat = 'attente';
+      new IntersectionObserver(
+        ([e], io) => {
+          if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+          io.disconnect();
+          jouer();
+        },
+        { threshold: 0.25 },
+      ).observe(bloc);
+      const revoir = bloc.querySelector<HTMLButtonElement>('.revoir')!;
+      revoir.hidden = false;
+      revoir.addEventListener('click', jouer);
+    });
+  }
+</script>

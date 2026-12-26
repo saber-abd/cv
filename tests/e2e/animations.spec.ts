@@ -71,3 +71,28 @@ test.describe('mouvement réduit', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-bascule', '');
   });
 });
+
+test('messagerie : l’échange SMTP se joue, reste lisible, et se rejoue', async ({ page }) => {
+  await page.goto('fr/projets/messagerie-python/');
+  const bloc = page.locator('[data-echange]');
+  await expect(bloc).toHaveAttribute('data-etat', 'attente');
+  await bloc.scrollIntoViewIfNeeded();
+  await expect(bloc).toHaveAttribute('data-etat', 'joue');
+  await expect(bloc.locator('.message')).toHaveCount(13);
+  const enCours = () => bloc.evaluate((b) => b.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+  await expect.poll(enCours, { timeout: 12000 }).toBe(0);
+  await expect(bloc.locator('.message').last()).toHaveCSS('opacity', '1');
+  await bloc.getByRole('button').click();
+  expect(await enCours()).toBeGreaterThan(0);
+});
+
+test('infrastructure : schémas de supervision et de vérification dessinés une fois à l’écran', async ({ page }) => {
+  await page.goto('fr/projets/infra-securisee/');
+  const schemas = page.locator('#schemas .schema');
+  await expect(schemas).toHaveCount(2);
+  for (const i of [0, 1]) {
+    await schemas.nth(i).scrollIntoViewIfNeeded();
+    await expect(schemas.nth(i)).toHaveAttribute('data-anime', 'fait');
+    await expect.poll(() => schemas.nth(i).locator('svg:visible .noeud').last().evaluate((n) => getComputedStyle(n).opacity)).toBe('1');
+  }
+});

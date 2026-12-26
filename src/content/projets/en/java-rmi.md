@@ -12,6 +12,9 @@ statut: termine
 terminal: java-rmi
 schema: java-rmi
 couvertureAlt: Architecture diagram, a client connected over RMI to an authentication server and a ticket server, itself connected to PostgreSQL and to a monitoring server.
+illustration:
+  src: ../../../assets/illustrations/file-tickets.jpg
+  alt: A row of blank tickets hanging in order from a rail, one of them green.
 ---
 
 ## Context

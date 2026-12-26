@@ -24,6 +24,12 @@ const projets = defineCollection({
       couvertureAlt: z.string(),
       visuels: z.array(z.object({ src: image(), alt: z.string(), legende: z.string() })).default([]),
       terminal: z.string().optional(),
+      /** Photo d'illustration, signalée comme telle sous l'image. */
+      illustration: z.object({ src: image(), alt: z.string() }).optional(),
+      /** Autres schémas de src/data/schemas.ts, montrés sous le texte. */
+      schemas: z.array(z.object({ nom: z.string(), titre: z.string(), alt: z.string() })).default([]),
+      /** Échange de messages de src/data/echanges.ts. */
+      echange: z.string().optional(),
       lienExterne: z.object({ libelle: z.string(), url: z.string().url() }).optional(),
     })
       .refine((p) => Boolean(p.couverture) !== Boolean(p.schema), 'Il faut soit couverture, soit schema.'),

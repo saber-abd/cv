@@ -52,8 +52,8 @@ test('l’accueil montre les cartes de projets et un lien vers l’index', async
 test('le sommaire mène aux parties de la page projet', async ({ page }) => {
   await page.goto('fr/projets/messagerie-python/');
   const liens = page.locator('.lien-sommaire');
-  await expect(liens).toHaveText(['Contexte', 'Ce que j’ai fait', 'Ce que j’en retire', 'Visuels', 'Session réelle, rejouée']);
-  await liens.nth(3).click();
+  await expect(liens).toHaveText(['Contexte', 'Ce que j’ai fait', 'Ce que j’en retire', 'Un message envoyé, étape par étape', 'Visuels', 'Session réelle, rejouée']);
+  await liens.nth(4).click();
   await expect(page.locator('#titre-visuels')).toBeInViewport();
-  await expect(liens.nth(3)).toHaveAttribute('aria-current', 'location');
+  await expect(liens.nth(4)).toHaveAttribute('aria-current', 'location');
 });
