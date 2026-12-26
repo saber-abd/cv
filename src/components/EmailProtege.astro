@@ -11,7 +11,7 @@ interface Props {
 const { lang, forme = 'bouton' } = Astro.props;
 ---
 <span class="email-bloc" data-u={EMAIL_INVERSE.utilisateur} data-d={EMAIL_INVERSE.domaine} data-copier={forme === 'bouton' ? t(lang, 'contact.copier') : undefined} data-copie={t(lang, 'contact.copie')}>
-  <button type="button" class:list={['email-afficher', forme === 'bouton' ? 'bouton bouton-plein' : 'lien-souligne']}>{t(lang, 'contact.afficher')}</button>
+  <button type="button" class:list={['email-afficher', forme === 'bouton' ? 'bouton bouton-plein' : 'lien-souligne']} data-aimant={forme === 'bouton' ? '' : undefined}>{t(lang, 'contact.afficher')}</button>
 </span>
 
 <style>

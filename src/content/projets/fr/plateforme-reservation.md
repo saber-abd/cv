@@ -3,7 +3,7 @@ titre: Plateforme de réservation pour indépendants
 resume: Mon activité freelance, un site vitrine avec prise de rendez-vous en ligne pour les artisans et commerces, montré par trois démonstrations complètes.
 type: freelance
 annee: Depuis 2026
-equipe: À deux, seul au développement
+equipe: Seul
 role: Conception, développement, mise en ligne
 duree: Depuis juillet 2026
 techno: [Astro, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Cloudflare Workers, Google Calendar API, GSAP, Three.js, Playwright]
@@ -55,9 +55,9 @@ lienExterne:
 
 ## Contexte
 
-Beaucoup de petits indépendants (dépanneurs, garages, coiffeurs) prennent encore leurs rendez-vous au téléphone, souvent les mains prises. J’ai voulu leur proposer un site qui présente leur activité et prend les rendez-vous à leur place. Nous sommes deux : je construis l’outil, mon binôme s’occupe de la relation avec les clients.
+Beaucoup de petits indépendants (dépanneurs, garages, coiffeurs) prennent encore leurs rendez-vous au téléphone, souvent les mains prises. J’ai voulu leur proposer un site qui présente leur activité et prend les rendez-vous à leur place.
 
-Pour montrer ce que nous proposons, j’ai construit trois démonstrations complètes, chacune avec un métier fictif. Toutes les données visibles ici sont inventées.
+Pour montrer ce que je propose, j’ai construit trois démonstrations complètes, chacune avec un métier fictif. Toutes les données visibles ici sont inventées.
 
 ## Ce que j’ai fait
 
@@ -83,11 +83,11 @@ ALTER TABLE public.appointments
 
 La seconde demande est refusée, et le client choisit une autre heure.
 
-## Relire mes propres règles d’accès
+## Chacun ne voit que ce qui le concerne
 
-Les droits sont appliqués dans la base, par des règles au niveau des lignes. En décembre 2026, une relecture complète a montré que mes règles laissaient passer trop de choses : un compte quelconque pouvait se déclarer professionnel, puis lire les fiches des clients d’une démonstration. Une quinzième migration a fermé cet accès, supprimé les règles en double et retiré des droits inutiles. J’ai contrôlé ensuite que la même tentative était bien refusée.
+Un client ne lit que ses propres rendez-vous, un employé voit le planning, le gérant gère le reste. Ces droits sont vérifiés dans la base elle-même, et pas seulement à l’écran : masquer un bouton ne protège rien si la base répond quand même.
 
-J’en garde un réflexe : quand deux règles existent pour la même action, PostgreSQL retient la plus permissive.
+En décembre 2026, j’ai relu toutes ces règles et resserré celles qui étaient trop larges.
 
 ## Tenir la qualité quand le site grossit
 

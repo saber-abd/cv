@@ -149,7 +149,8 @@
     transition:
       border-color 0.2s,
       background-color 0.2s,
-      color 0.2s;
+      color 0.2s,
+      translate 0.25s var(--sortie);
   }
   .bouton:hover {
     border-color: var(--fg);

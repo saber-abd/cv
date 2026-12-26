@@ -53,12 +53,12 @@ node scripts/capture.mjs fr/ sortie.png [--mobile] [--dark] [--scroll=N]  # capt
 - Pas de dégradé violet / rose / bleu, pas de texte en dégradé, pas de halo flou, pas de grille estompée, pas de verre dépoli partout. **Pas de bleu comme accent.**
 - Pas de grille de trois cartes identiques avec icône dans un carré arrondi. Pas d'emoji. Pas de chiffre inventé présenté comme une preuve.
 - Mots interdits : excellence, passion, sur-mesure, d'exception, libérer le potentiel, sans compromis, innovant, synergie.
-- Préférer : mise en page asymétrique, vrais filets, légendes, contour léger autour de chaque projet et de chaque groupe d'informations (on doit voir d'un coup d'œil quel texte va avec quelle image). Thème clair par défaut, accent vert sapin, une seule famille de caractères, curseur normal, pas de 3D.
+- Préférer : mise en page asymétrique, vrais filets, légendes, contour léger autour de chaque projet et de chaque groupe d'informations (on doit voir d'un coup d'œil quel texte va avec quelle image). Thème clair par défaut, accent vert sapin, une seule famille de caractères, effets de souris par zone (`Curseur.astro`, remis à la demande de Saber le 26/12/2026 : ne pas les retirer), pas de 3D.
 
 ## Règles techniques
 
 - Animations dans des `<script>` de fichiers `.astro` (sans attribut), pas dans des îlots. États initiaux en CSS sous `.js …`, la page reste lisible sans JS.
-- Saber veut un site vivant : ne pas retirer une animation ou un élément de navigation sans lui demander (menu déroulant, cercle du changement de thème, schémas animés, vidéos). Une animation répond à un geste ou à l'arrivée à l'écran, puis s'arrête ; ce qui tourne en boucle (vidéo) a un bouton pause.
+- Saber veut un site vivant : ne pas retirer une animation ou un élément de navigation sans lui demander (menu déroulant, cercle du changement de thème, schémas animés, vidéos, effets de souris). Une animation répond à un geste ou à l'arrivée à l'écran, puis s'arrête ; ce qui tourne en boucle (vidéo) a un bouton pause.
 - Vidéos : `Sequence.astro`, muettes, moins de 1 Mo, version `-petit` pour téléphone, image fixe en mouvement réduit.
 - N'animer que `transform`, `opacity` (et `clip-path` avec parcimonie). `prefers-reduced-motion` : tout lisible, rien d'animé.
 - Compatibilité : rien ne dépasse de 320 à 1920 px, téléphone couché compris (`tests/e2e/appareils.spec.ts`). Cibles tactiles de 44 px. La version en bref tient sur une page A4 dans les trois langues.

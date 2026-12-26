@@ -119,6 +119,7 @@ export const fr = {
   'bref.formation': 'Formation',
   'bref.interets': 'Centres d’intérêt',
   'projets.lire': 'Lire le projet',
+  'projets.ouvrir': 'ouvrir',
   'video.pause': 'Mettre la vidéo en pause',
   'video.lire': 'Lire la vidéo',
   'video.relais': 'Un relais hertzien : chaque antenne vise le relais suivant, en vue directe. Vidéo d’illustration.',

@@ -3,7 +3,7 @@ titre: Booking platform for independent businesses
 resume: My freelance activity, a showcase website with online booking for tradespeople and small shops, presented through three complete demos.
 type: freelance
 annee: Since 2026
-equipe: Two people, sole developer
+equipe: On my own
 role: Design, development, deployment
 duree: Since July 2026
 techno: [Astro, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Cloudflare Workers, Google Calendar API, GSAP, Three.js, Playwright]
@@ -55,9 +55,9 @@ lienExterne:
 
 ## Context
 
-Many small independent businesses (repair technicians, garages, hairdressers) still take bookings over the phone, often with their hands full. I wanted to offer them a website that presents their business and takes bookings for them. There are two of us: I build the tool, my partner looks after client relations.
+Many small independent businesses (repair technicians, garages, hairdressers) still take bookings over the phone, often with their hands full. I wanted to offer them a website that presents their business and takes bookings for them.
 
-To show what we offer, I built three complete demos, each with a fictional trade. All the data shown here is made up.
+To show what I offer, I built three complete demos, each with a fictional trade. All the data shown here is made up.
 
 ## What I did
 
@@ -83,11 +83,11 @@ ALTER TABLE public.appointments
 
 The second request is rejected and the customer picks another time.
 
-## Reviewing my own access rules
+## Everyone only sees what concerns them
 
-Permissions are enforced in the database, through row-level rules. In December 2026, a full review showed that my rules let too much through: any account could declare itself a professional, then read the customer records of a demo. A fifteenth migration closed that access, removed duplicate rules and withdrew rights nobody needed. I then checked that the same attempt was refused.
+A customer only reads their own bookings, an employee sees the schedule, the owner manages the rest. These permissions are checked in the database itself, not only on screen: hiding a button protects nothing if the database still answers.
 
-I took a habit from it: when two rules exist for the same action, PostgreSQL applies the more permissive one.
+In December 2026, I reviewed all these rules and tightened the ones that were too broad.
 
 ## Keeping quality up as the site grows
 
