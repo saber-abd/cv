@@ -10,7 +10,7 @@ techno: [Java 17, Java RMI, Maven, PostgreSQL, JDBC, UDP]
 ordre: 3
 statut: termine
 terminal: java-rmi
-couverture: ../../../assets/projets/java-rmi/architecture.png
+schema: java-rmi
 couvertureAlt: Architecture diagram, a client connected over RMI to an authentication server and a ticket server, itself connected to PostgreSQL and to a monitoring server.
 ---
 

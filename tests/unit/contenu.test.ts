@@ -19,14 +19,18 @@ describe('garde-fou', () => {
 for (const lang of ['fr', 'en', 'it'] as const) {
   describe(`CV ${lang}`, () => {
     const cv = getCv(lang);
-    it('a 6 atouts et 5 sauts, le dernier à venir', () => {
+    it('a 6 atouts et 5 étapes, le dernier à venir', () => {
       expect(cv.atouts).toHaveLength(6);
-      expect(cv.sauts).toHaveLength(5);
-      expect(cv.sauts.at(-1)?.statut).toBe('a-venir');
+      expect(cv.etapes).toHaveLength(5);
+      expect(cv.etapes.at(-1)?.statut).toBe('a-venir');
     });
     it('reprend les 8 compétences pratiques du CV', () => {
       expect(cv.competences.pratique).toHaveLength(8);
-      expect(cv.competences.pratique.slice(0, 6)).toEqual(['Power BI', 'SQL', 'Python', 'Java', 'Excel', 'Git/GitHub']);
+      expect(cv.competences.pratique.slice(0, 6).map((c) => c.nom)).toEqual(['Power BI', 'SQL', 'Python', 'Java', 'Excel', 'Git/GitHub']);
+    });
+    it('mêmes preuves, vers les mêmes pages, que la version française', () => {
+      const liens = (c: typeof cv) => [...c.competences.pratique, ...c.competences.notions].map((x) => x.preuves.map((p) => p.lien));
+      expect(liens(cv)).toEqual(liens(getCv('fr')));
     });
     it('respecte les règles de contenu', () => {
       expect(verifierTexte(JSON.stringify(cv))).toEqual([]);

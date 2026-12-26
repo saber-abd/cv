@@ -1,0 +1,69 @@
+---
+import type { Lang } from '../lib/path';
+import { t } from '../i18n';
+import { EMAIL_INVERSE } from '../data/contact';
+
+interface Props {
+  lang: Lang;
+  /** `bouton` : bouton plein puis « Copier » (contact). `lien` : simple lien souligné (page en bref). */
+  forme?: 'bouton' | 'lien';
+}
+const { lang, forme = 'bouton' } = Astro.props;
+---
+<span class="email-bloc" data-u={EMAIL_INVERSE.utilisateur} data-d={EMAIL_INVERSE.domaine} data-copier={forme === 'bouton' ? t(lang, 'contact.copier') : undefined} data-copie={t(lang, 'contact.copie')}>
+  <button type="button" class:list={['email-afficher', forme === 'bouton' ? 'bouton bouton-plein' : 'lien-souligne']}>{t(lang, 'contact.afficher')}</button>
+</span>
+
+<style>
+  .email-bloc {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+  }
+  .email-bloc :global(.email-adresse) {
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+</style>
+
+<script>
+  // L'adresse n'est jamais en clair dans le HTML : elle est recollée au clic (ou juste avant l'impression)
+  // à partir de ses deux moitiés inversées.
+  const inverser = (s: string) => [...s].reverse().join('');
+
+  function afficher(bloc: HTMLElement): HTMLAnchorElement | null {
+    if (!bloc.querySelector('.email-afficher')) return null;
+    const adresse = `${inverser(bloc.dataset.u!)}@${inverser(bloc.dataset.d!)}`;
+    const lien = document.createElement('a');
+    lien.className = 'email-adresse';
+    lien.href = `mailto:${adresse}`;
+    lien.textContent = adresse;
+    bloc.replaceChildren(lien);
+    const { copier, copie } = bloc.dataset;
+    if (copier) {
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'bouton';
+      bouton.textContent = copier;
+      bouton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(adresse);
+          bouton.textContent = copie!;
+          setTimeout(() => (bouton.textContent = copier), 1800);
+        } catch {
+          // Presse-papiers refusé : on sélectionne l'adresse pour une copie à la main.
+          getSelection()?.selectAllChildren(lien);
+        }
+      });
+      bloc.append(bouton);
+    }
+    return lien;
+  }
+
+  const blocs = document.querySelectorAll<HTMLElement>('.email-bloc');
+  blocs.forEach((b) => b.querySelector('.email-afficher')?.addEventListener('click', () => afficher(b)?.focus()));
+  addEventListener('beforeprint', () => blocs.forEach(afficher));
+</script>

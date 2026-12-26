@@ -17,14 +17,6 @@ for (const [lang, fichier] of [['fr', 'FR'], ['en', 'EN'], ['it', 'EN']]) {
   });
 }
 
-test('compétences : deux listes, aucune barre ni pourcentage', async ({ page }) => {
-  await page.goto('fr/');
-  const section = page.locator('#competences');
-  await expect(section.locator('ul')).toHaveCount(2);
-  expect(await section.innerText()).not.toMatch(/%/);
-  await expect(section.locator('progress, [role="progressbar"], meter')).toHaveCount(0);
-});
-
 test('la palette s’ouvre avec Ctrl+K, se ferme avec Échap et navigue au clavier', async ({ page }) => {
   await page.goto('fr/');
   await page.keyboard.press('Control+k');

@@ -1,43 +1,33 @@
 ---
-import Terminal from '../Terminal.astro';
-import IllustrationTableau from './IllustrationTableau.astro';
+import LiaisonHertzienne from './LiaisonHertzienne.astro';
 import type { Lang } from '../../lib/path';
 import { t } from '../../i18n';
 import { getCv } from '../../data';
-import { outilGo } from '../../data/terminaux/outil-go';
 
 interface Props {
   lang: Lang;
-  ms: string;
 }
-const { lang, ms } = Astro.props;
+const { lang } = Astro.props;
 const { alternance } = getCv(lang);
 ---
-<section id="alternance" data-saut data-saut-nom={t(lang, 'section.alternance')} data-saut-ms={ms} class="border-t border-line">
-  <div class="conteneur grid gap-x-8 gap-y-14 py-28 md:py-40 lg:grid-cols-12">
-    <div class="lg:col-span-5">
-      <h2 class="text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.03em]">{t(lang, 'alternance.titre')}</h2>
-      <p class="mt-6 text-lg">{alternance.poste}</p>
-      <p class="text-muted">{alternance.lieu}</p>
-      <p class="tnum text-muted">{alternance.dates}</p>
-
-      <dl class="mt-12 border-b border-line" data-reveal-group>
-        {alternance.volets.map((v) => (
-          <div class="border-t border-line py-5">
-            <dt class="font-medium">{v.titre}</dt>
-            <dd class="mt-1.5 text-muted">{v.texte}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-
-    <div class="space-y-6 lg:col-span-6 lg:col-start-7 lg:pt-3">
-      <div data-reveal>
-        <IllustrationTableau />
-      </div>
-      <div data-reveal data-reveal-delay="120">
-        <Terminal lang={lang} titre="~/outils" lignes={outilGo[lang]} legende={alternance.legendeIllustration} />
+<section id="alternance" class="border-t border-line">
+  <div class="conteneur section">
+    <div class="grid gap-x-10 gap-y-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+      <h2 class="titre-section max-w-[20ch]">{t(lang, 'alternance.titre')}</h2>
+      <div>
+        <p class="chapo">{alternance.poste}</p>
+        <p class="mt-1 text-muted">{alternance.lieu}</p>
+        <p class="text-muted">{alternance.dates}</p>
       </div>
     </div>
+    <dl class="mt-12 grid gap-x-10 border-b border-line md:mt-16 md:grid-cols-2">
+      {alternance.volets.map((v) => (
+        <div class="border-t border-line py-6">
+          <dt class="text-xl font-semibold tracking-tight">{v.titre}</dt>
+          <dd class="mt-2 max-w-[60ch] text-muted">{v.texte}</dd>
+        </div>
+      ))}
+    </dl>
   </div>
+  <LiaisonHertzienne lang={lang} />
 </section>

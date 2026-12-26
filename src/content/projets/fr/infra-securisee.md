@@ -1,15 +1,15 @@
 ---
 titre: Infrastructure sécurisée d’une PME fictive
-resume: À seize, concevoir et monter l’infrastructure d’un éditeur de logiciel imaginaire, avec la sécurité et l’automatisation comme règles de départ.
+resume: À dix-sept, concevoir et monter l’infrastructure d’un éditeur de logiciel imaginaire, avec la sécurité et l’automatisation comme règles de départ.
 type: ecole
 annee: 2026-2027
-equipe: 16 étudiants, trois sous-équipes
+equipe: 17 étudiants, trois sous-équipes
 role: Sous-équipe DevOps, automatisation, documentation, lien entre équipes
-duree: Octobre à décembre 2026
+duree: Depuis octobre 2026
 techno: [Ansible, OpenTofu / Terraform, cloud-init, nftables, pfSense, Cloudflare Tunnel, GitHub Actions, Proxmox, KVM]
 ordre: 1
 statut: en-cours
-couverture: ../../../assets/projets/infra-securisee/architecture.png
+schema: infra-securisee
 couvertureAlt: Schéma de la chaîne de déploiement, du dépôt Git vers deux plateformes de virtualisation, puis Ansible qui applique la même configuration partout.
 visuels:
   - src: ../../../assets/projets/infra-securisee/hld-vue-cible.png
@@ -21,7 +21,7 @@ visuels:
 
 Projet du module de sécurité des systèmes d’information en Master 2. La promo est coupée en deux équipes, et chacune conçoit l’infrastructure d’une PME qu’elle invente. Le cours impose trois règles : segmenter le réseau, penser la sécurité dès la conception, et pouvoir tout reconstruire automatiquement.
 
-Notre entreprise : un éditeur de logiciel en ligne d’environ 200 personnes, avec un siège à Toulouse et une agence à Paris. Le tout tourne sur les hyperviseurs du campus, partagés avec l’autre équipe et les enseignants. Le projet est **en cours** : soutenance prévue le 18 décembre 2026.
+Notre entreprise : un éditeur de logiciel en ligne d’environ 200 personnes, avec un siège à Toulouse et une agence à Paris. Le tout tourne sur les hyperviseurs du campus, partagés avec l’autre équipe et les enseignants. La soutenance du 18 décembre 2026 s’est bien passée. Le projet est toujours **en cours** : il continue cette année en Master 2, avec des améliorations à apporter.
 
 ## Ce que j’ai fait
 
@@ -47,4 +47,4 @@ validation {
 
 ## Ce que j’en retire
 
-La découverte de l’infrastructure as code sur une vraie plateforme, partagée et contrainte, où une erreur touche les autres. Apprendre à défendre un choix face aux contraintes : la vue idéale prévoyait deux pare-feux, nous en avons gardé un par site, et il a fallu l’argumenter. Et des habitudes d’équipe à seize : une seule source de vérité, celui qui fait ne valide pas son propre travail, et des tests qu’on peut relancer avant de dire « c’est fini ».
+La découverte de l’infrastructure as code sur une vraie plateforme, partagée et contrainte, où une erreur touche les autres. Apprendre à défendre un choix face aux contraintes : la vue idéale prévoyait deux pare-feux, nous en avons gardé un par site, et il a fallu l’argumenter. Et des habitudes d’équipe à dix-sept : une seule source de vérité, celui qui fait ne valide pas son propre travail, et des tests qu’on peut relancer avant de dire « c’est fini ».

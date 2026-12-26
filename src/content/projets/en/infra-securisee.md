@@ -1,15 +1,15 @@
 ---
 titre: Secure infrastructure for a fictional SME
-resume: With sixteen people, designing and building the infrastructure of an imaginary software company, with security and automation as starting rules.
+resume: With seventeen people, designing and building the infrastructure of an imaginary software company, with security and automation as starting rules.
 type: ecole
 annee: 2026-2027
-equipe: 16 students, three sub-teams
+equipe: 17 students, three sub-teams
 role: DevOps sub-team, automation, documentation, link between teams
-duree: October to December 2026
+duree: Since October 2026
 techno: [Ansible, OpenTofu / Terraform, cloud-init, nftables, pfSense, Cloudflare Tunnel, GitHub Actions, Proxmox, KVM]
 ordre: 1
 statut: en-cours
-couverture: ../../../assets/projets/infra-securisee/architecture.png
+schema: infra-securisee
 couvertureAlt: Deployment chain diagram, from the Git repository to two virtualisation platforms, then Ansible applying the same configuration everywhere.
 visuels:
   - src: ../../../assets/projets/infra-securisee/hld-vue-cible.png
@@ -21,7 +21,7 @@ visuels:
 
 A project for the information security module in my second Master’s year. The class is split into two teams, and each one designs the infrastructure of an SME it invents. The course sets three rules: segment the network, build security in from the start, and be able to rebuild everything automatically.
 
-Our company: an online software publisher of about 200 people, with a head office in Toulouse and a branch in Paris. Everything runs on the campus hypervisors, shared with the other team and the lecturers. The project is **ongoing**: the final presentation is on 18 December 2026.
+Our company: an online software publisher of about 200 people, with a head office in Toulouse and a branch in Paris. Everything runs on the campus hypervisors, shared with the other team and the lecturers. The presentation on 18 December 2026 went well. The project is still **ongoing**: it continues this year in the second year of the Master’s, with improvements to make.
 
 ## What I did
 
@@ -47,4 +47,4 @@ validation {
 
 ## What I took from it
 
-A first real taste of infrastructure as code on a shared, constrained platform, where a mistake affects other people. Learning to defend a choice against constraints: the ideal design had two firewalls, we kept one per site, and that had to be argued. And team habits at sixteen: a single source of truth, whoever does the work does not approve it, and tests you can rerun before saying “done”.
+A first real taste of infrastructure as code on a shared, constrained platform, where a mistake affects other people. Learning to defend a choice against constraints: the ideal design had two firewalls, we kept one per site, and that had to be argued. And team habits at seventeen: a single source of truth, whoever does the work does not approve it, and tests you can rerun before saying “done”.

@@ -21,7 +21,7 @@ Ces fichiers remplacent la relecture des sources (CV PDF, Figma, dossiers de cou
 
 ## Stack
 
-Astro (sortie statique, `base: '/cv'`), Tailwind 4 (`@tailwindcss/vite`), GSAP 3 (ScrollTrigger, SplitText, Flip), Lenis, polices Fontsource auto-hébergées. i18n Astro avec préfixe de langue (`/cv/fr/`, `/cv/en/`, `/cv/it/`). Déploiement par GitHub Actions (`withastro/action`) vers Pages à chaque push sur `main`. Les détails et commandes sont dans `docs/DESIGN.md` et ci-dessous une fois le projet créé.
+Astro (sortie statique, `base: '/cv'`), Tailwind 4 (`@tailwindcss/vite`), polices Fontsource auto-hébergées. Aucune bibliothèque d'animation : CSS et `IntersectionObserver` (GSAP et Lenis retirés le 26/12/2026). i18n Astro avec préfixe de langue (`/cv/fr/`, `/cv/en/`, `/cv/it/`). Déploiement par GitHub Actions (`withastro/action`) vers Pages à chaque push sur `main`. Les détails et commandes sont dans `docs/DESIGN.md` et ci-dessous une fois le projet créé.
 
 ## Commandes
 
@@ -34,7 +34,7 @@ npm test          # Vitest (données, i18n, commandes)
 npm run test:e2e  # Playwright sur le build (lancer npm run build avant)
 python -m pytest scripts       # CV PDF sans téléphone
 python scripts/pdf_sans_tel.py # régénère public/pdf/
-node scripts/capture.mjs fr/ sortie.png [--mobile] [--light] [--scroll=N]  # capture (preview lancé)
+node scripts/capture.mjs fr/ sortie.png [--mobile] [--dark] [--scroll=N]  # capture (preview lancé)
 ```
 
 ## Règles de contenu (non négociables)
@@ -44,7 +44,7 @@ node scripts/capture.mjs fr/ sortie.png [--mobile] [--light] [--scroll=N]  # cap
 - Orange : outil Go et tableaux Power BI cités **sans détail confidentiel**, aucune capture interne. Illustrations dessinées uniquement.
 - Coordonnées publiques : email (protégé contre les robots) + LinkedIn. **Jamais le téléphone**, ni sur le site ni dans les PDF téléchargeables.
 - Pas de nom complet d'autres étudiants, pas d'IP, d'identifiants ni de données client réelles issues des rapports.
-- Ton : pro, humain, phrases concrètes. Une ou deux blagues par page au plus, du métier, de sa génération, jamais vulgaires ni « blague de prof » (exemples validés dans `docs/DESIGN.md`).
+- Ton : pro, humain, phrases concrètes. L'humour du métier reste sur la page 404 et dans le terminal caché de la palette, nulle part ailleurs.
 
 ## Règles visuelles « aucun signe d'IA »
 
@@ -53,13 +53,13 @@ node scripts/capture.mjs fr/ sortie.png [--mobile] [--light] [--scroll=N]  # cap
 - Pas de dégradé violet / rose / bleu, pas de texte en dégradé, pas de halo flou, pas de grille estompée, pas de verre dépoli partout. **Pas de bleu comme accent.**
 - Pas de grille de trois cartes identiques avec icône dans un carré arrondi. Pas d'emoji. Pas de chiffre inventé présenté comme une preuve.
 - Mots interdits : excellence, passion, sur-mesure, d'exception, libérer le potentiel, sans compromis, innovant, synergie.
-- Préférer : mise en page éditoriale asymétrique, vrais filets, numérotation, légendes, deux ou trois moments d'animation forts plutôt que du mouvement partout.
+- Préférer : mise en page asymétrique, vrais filets, légendes, deux moments d'animation au plus par page. Thème clair par défaut, accent vert sapin, une seule famille de caractères, curseur normal, pas de 3D.
 
 ## Règles techniques
 
 - Animations dans des `<script>` de fichiers `.astro` (sans attribut), pas dans des îlots. États initiaux en CSS sous `.js …`, la page reste lisible sans JS.
-- N'animer que `transform`, `opacity` (et `clip-path` avec parcimonie). Tout GSAP dans `gsap.matchMedia()`. `prefers-reduced-motion` : tout lisible, rien d'animé.
-- Épinglages (pin) seulement au-dessus de 992 px, variante empilée en dessous. 10 ScrollTrigger max par page.
+- N'animer que `transform`, `opacity` (et `clip-path` avec parcimonie). `prefers-reduced-motion` : tout lisible, rien d'animé.
+- Compatibilité : rien ne dépasse de 320 à 1920 px, téléphone couché compris (`tests/e2e/appareils.spec.ts`). Cibles tactiles de 44 px. La version en bref tient sur une page A4 dans les trois langues.
 - Images : `width`/`height`, AVIF + WebP, `loading="lazy"` sauf héros. Chaque image a sa source notée dans `public/images/SOURCES.md`.
 - Tous les liens internes passent par le helper de chemin (préfixe `/cv` + langue) : un lien codé en dur casse sur GitHub Pages.
 - Textes de l'interface dans `src/i18n/` (une clé = trois langues). Jamais de texte en dur dans un composant.

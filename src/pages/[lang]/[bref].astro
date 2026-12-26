@@ -1,0 +1,280 @@
+---
+// Le CV en une page, pour lire vite ou imprimer (une feuille A4). Tout vient des mêmes données que l'accueil.
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/photo/saber-portrait.jpg';
+import Base from '../../layouts/Base.astro';
+import EmailProtege from '../../components/EmailProtege.astro';
+import { enumerer, getCv } from '../../data';
+import { LINKEDIN, pdfPour } from '../../data/contact';
+import { getProjets } from '../../lib/projets';
+import { LANGS, SEGMENT_BREF, localizedPath, type Lang } from '../../lib/path';
+import { t } from '../../i18n';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang, bref: SEGMENT_BREF[lang] } }));
+}
+const lang = Astro.params.lang as Lang;
+const cv = getCv(lang);
+const projets = await getProjets(lang);
+const formation = [...cv.etapes].filter((e) => e.statut !== 'a-venir').reverse();
+const liste = (xs: { nom: string }[]) => xs.map((x) => x.nom).join(', ');
+---
+<Base lang={lang} route="summary" title={t(lang, 'bref.titre')} description={t(lang, 'bref.description')}>
+  <div class="conteneur sans-impression flex flex-wrap gap-3 pt-8">
+    <button type="button" class="imprimer bouton bouton-plein">{t(lang, 'bref.imprimer')}</button>
+    <a class="bouton lien-cv" href={pdfPour(lang)} download data-astro-prefetch="false">{t(lang, 'contact.cv')}</a>
+  </div>
+
+  <article class="feuille conteneur">
+    <header class="tete">
+      <Picture src={portrait} formats={['avif', 'webp']} widths={[240, 480]} sizes="8rem" alt={t(lang, 'profil.photoAlt')} class="portrait" loading="eager" />
+      <div>
+        <h1>{cv.nom}</h1>
+        <p class="titre">{cv.titre}</p>
+        <p class="dispo">{cv.dispo}</p>
+        <ul class="coordonnees">
+          {cv.pratique.map((p) => <li>{p}</li>)}
+          <li><EmailProtege lang={lang} forme="lien" /></li>
+          <li><a class="lien-souligne" href={LINKEDIN} rel="noopener">linkedin.com/in/saber-abbadi</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <section class="large">
+      <h2>{t(lang, 'nav.profil')}</h2>
+      <p>{cv.profil}</p>
+    </section>
+
+    <div class="colonnes">
+      <div>
+        <section>
+          <h2>{t(lang, 'bref.experience')}</h2>
+          <h3>{cv.alternance.poste}</h3>
+          <p class="discret">{cv.alternance.lieu}, {cv.alternance.dates}</p>
+          <ul class="puces">
+            {cv.alternance.volets.map((v) => <li><strong>{v.titre}{lang === 'fr' ? '\u00a0' : ''}:</strong> {v.texte}</li>)}
+          </ul>
+        </section>
+        <section>
+          <h2>{t(lang, 'projets.titre')}</h2>
+          {projets.map((p) => (
+            <div class="ligne">
+              <h3><a href={localizedPath(lang, 'project', p.slug)}>{p.data.titre}</a> <span class="discret">{p.data.annee}</span></h3>
+              <p>{p.data.resume}</p>
+            </div>
+          ))}
+        </section>
+      </div>
+      <div>
+        <section>
+          <h2>{t(lang, 'bref.formation')}</h2>
+          {formation.map((e) => (
+            <div class="ligne">
+              <h3>{e.titre}</h3>
+              <p class="discret">{e.lieu}, <span class="whitespace-nowrap">{e.annee}</span></p>
+            </div>
+          ))}
+        </section>
+        <section>
+          <h2>{t(lang, 'competences.titre')}</h2>
+          <h3>{t(lang, 'competences.pratique')}</h3>
+          <p>{liste(cv.competences.pratique)}</p>
+          <h3>{t(lang, 'competences.notions')}</h3>
+          <p>{liste(cv.competences.notions)}</p>
+        </section>
+        <section>
+          <h2>{t(lang, 'langues.langues')}</h2>
+          <p>{enumerer(lang, cv.langues.map((l) => `${l.nom} (${l.niveau})`))}</p>
+        </section>
+        <section>
+          <h2>{t(lang, 'bref.interets')}</h2>
+          <p>{enumerer(lang, cv.interets)}</p>
+        </section>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  document.querySelector('.imprimer')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  /* Assez haut pour le doigt ; ramené à une ligne normale à l'impression. */
+  .coordonnees li,
+  .coordonnees :global(:is(a, button)) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .feuille {
+    padding-block: 2.5rem 5rem;
+  }
+  .tete {
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: center;
+  }
+  .feuille :global(.portrait) {
+    display: block;
+    width: 8rem;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 7vw, 4.25rem);
+    font-weight: 650;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  .titre {
+    margin-top: 0.75rem;
+    font-size: 1.2rem;
+    line-height: 1.35;
+  }
+  .dispo {
+    margin-top: 0.25rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .coordonnees {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 0.35rem;
+    color: var(--muted);
+  }
+  .large {
+    margin-top: 2.5rem;
+  }
+  section + section {
+    margin-top: 2.25rem;
+  }
+  h2 {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--accent);
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  p + h3 {
+    margin-top: 0.75rem;
+  }
+  .discret {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .colonnes {
+    display: grid;
+    gap: 2.25rem 3rem;
+    margin-top: 2.25rem;
+  }
+  .puces {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .puces strong {
+    font-weight: 600;
+  }
+  .ligne + .ligne {
+    margin-top: 0.9rem;
+  }
+  @media (min-width: 640px) {
+    .tete {
+      grid-template-columns: auto 1fr;
+    }
+  }
+  @media (min-width: 900px) {
+    .colonnes {
+      grid-template-columns: 1.55fr 1fr;
+    }
+  }
+
+  /* Une feuille A4, noir sur blanc quel que soit le thème choisi à l'écran. */
+  @media print {
+    :global(:root),
+    :global(:root[data-theme='dark']) {
+      --bg: #fff;
+      --fg: #111;
+      --muted: #444;
+      --line: #999;
+      --accent: #1d5a41;
+      color-scheme: light;
+    }
+    @page {
+      size: A4;
+      margin: 11mm 13mm;
+    }
+    .feuille {
+      max-width: none;
+      padding: 0;
+      font-size: 9.5pt;
+      line-height: 1.38;
+    }
+    .tete {
+      grid-template-columns: auto 1fr;
+      gap: 6mm;
+    }
+    .feuille :global(.portrait) {
+      width: 27mm;
+    }
+    h1 {
+      font-size: 29pt;
+    }
+    .titre {
+      margin-top: 1.5mm;
+      font-size: 12pt;
+    }
+    .dispo,
+    .coordonnees {
+      margin-top: 0.8mm;
+    }
+    .coordonnees {
+      gap: 0 5mm;
+    }
+    .coordonnees li,
+    .coordonnees :global(:is(a, button)) {
+      min-height: 0;
+    }
+    .large,
+    .colonnes,
+    section + section {
+      margin-top: 4.5mm;
+    }
+    .colonnes {
+      grid-template-columns: 1.55fr 1fr;
+      gap: 7mm;
+    }
+    h2 {
+      margin-bottom: 1.6mm;
+      padding-bottom: 0.6mm;
+      border-bottom-width: 1pt;
+      font-size: 13pt;
+    }
+    p + h3 {
+      margin-top: 1.5mm;
+    }
+    .puces {
+      gap: 1mm;
+      margin-top: 1.2mm;
+    }
+    .ligne + .ligne {
+      margin-top: 1.8mm;
+    }
+  }
+</style>

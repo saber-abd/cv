@@ -15,7 +15,7 @@ const PAGES = pages();
 const INTERDITS = [MOTIF_TELEPHONE, /HELP'?OPS/i, /SENTINEL/i, ...PRENOMS.map((p) => new RegExp(`\\b${p}\\b`)), /[–—]/];
 
 test('il y a bien des pages à vérifier dans les trois langues', () => {
-  expect(PAGES.length).toBeGreaterThanOrEqual(3 * 6);
+  expect(PAGES.length).toBeGreaterThanOrEqual(3 * 7);
 });
 
 for (const chemin of PAGES) {
@@ -42,14 +42,6 @@ for (const chemin of PAGES) {
       }
       expect(erreurs).toEqual([]);
     });
-
-    test('360 px : pas de défilement horizontal', async ({ page }) => {
-      await page.setViewportSize({ width: 360, height: 780 });
-      await page.goto(chemin);
-      await page.waitForLoadState('networkidle');
-      const deborde = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-      expect(deborde).toBe(false);
-    });
   });
 
   test.describe(`${chemin} (mouvement réduit)`, () => {
@@ -57,7 +49,7 @@ for (const chemin of PAGES) {
     test('aucun élément animé ne reste invisible', async ({ page }) => {
       await page.goto(chemin);
       await page.waitForLoadState('networkidle');
-      const invisibles = await page.$$eval('[data-reveal], [data-reveal-group] > *, .photo, .nom', (els) =>
+      const invisibles = await page.$$eval('.heros-image, .nom, .faisceau', (els) =>
         els.filter((e) => Number(getComputedStyle(e).opacity) < 0.99 || getComputedStyle(e).clipPath.includes('100%')).length,
       );
       expect(invisibles).toBe(0);

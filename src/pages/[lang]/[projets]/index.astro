@@ -1,7 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import CarteProjet from '../../../components/projets/CarteProjet.astro';
-import DefilementLisse from '../../../components/DefilementLisse.astro';
 import { getProjets } from '../../../lib/projets';
 import { LANGS, SEGMENT_PROJETS, type Lang } from '../../../lib/path';
 import { t, type UiKey } from '../../../i18n';
@@ -15,11 +14,11 @@ const projets = await getProjets(lang);
 const types = [...new Set(projets.map((p) => p.data.type))];
 ---
 <Base lang={lang} route="projects" title={t(lang, 'projets.titre')} description={t(lang, 'projets.intro')}>
-  <section class="conteneur pt-36 pb-16 md:pt-44">
-    <h1 class="text-[clamp(3rem,8vw,7rem)] font-semibold leading-[0.92] tracking-[-0.045em]">{t(lang, 'projets.titre')}</h1>
-    <p class="mt-6 max-w-[52ch] font-serif text-[clamp(1.3rem,2vw,1.65rem)] leading-snug">{t(lang, 'projets.intro')}</p>
+  <section class="conteneur pt-14 pb-12 md:pt-20">
+    <h1 class="text-[clamp(2.75rem,8vw,6.5rem)] font-semibold leading-[0.92] tracking-[-0.045em]">{t(lang, 'projets.titre')}</h1>
+    <p class="chapo mt-5 max-w-[56ch]">{t(lang, 'projets.intro')}</p>
 
-    <div class="filtres mt-12 flex flex-wrap gap-2" role="group" aria-label={t(lang, 'projets.filtrer')}>
+    <div class="filtres mt-8 flex flex-wrap gap-2" role="group" aria-label={t(lang, 'projets.filtrer')}>
       <button type="button" class="filtre" data-filtre="tous" aria-pressed="true">{t(lang, 'projets.tous')}</button>
       {types.map((ty) => (
         <button type="button" class="filtre" data-filtre={ty} aria-pressed="false">{t(lang, `projets.type.${ty}` as UiKey)}</button>
@@ -28,20 +27,19 @@ const types = [...new Set(projets.map((p) => p.data.type))];
     <p class="filtre-compte sr-only" aria-live="polite" data-modele={t(lang, 'projets.compte')}></p>
   </section>
 
-  <section class="conteneur pb-32">
-    <div class="grid gap-20 border-t border-line pt-14">
-      {projets.map((p, i) => <CarteProjet lang={lang} projet={p} eager={i < 2} niveau={2} />)}
+  <section class="conteneur pb-24">
+    <div class="grid gap-14 border-t border-line pt-12 md:gap-20">
+      {projets.map((p, i) => <CarteProjet lang={lang} projet={p} eager={i < 2} niveau={2} large />)}
     </div>
   </section>
-  <DefilementLisse />
 </Base>
 
 <style>
   .filtre {
-    padding: 0.45rem 0.95rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 1.1rem;
     border: 1px solid var(--line);
-    border-radius: 999px;
-    font-size: 0.9375rem;
+    border-radius: 4px;
     color: var(--muted);
     transition:
       color 0.2s,
@@ -60,40 +58,23 @@ const types = [...new Set(projets.map((p) => p.data.type))];
 </style>
 
 <script>
-  import { gsap, Flip, MQ } from '../../../lib/motion/gsap';
-
-  // Filtre par type : masque les cartes des autres types.
-  // Avec mouvement autorisé, Flip fait glisser les cartes restantes à leur place et efface les autres.
+  // Filtre par type : masque les cartes des autres types, avec un fondu si le navigateur sait le faire.
   const boutons = document.querySelectorAll<HTMLButtonElement>('.filtre');
-  const cartes = document.querySelectorAll<HTMLElement>('.carte-projet');
+  const cartes = [...document.querySelectorAll<HTMLElement>('.carte-projet')];
   const compte = document.querySelector<HTMLElement>('.filtre-compte');
+  const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
   boutons.forEach((b) =>
     b.addEventListener('click', () => {
       const f = b.dataset.filtre;
-      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      const anime = window.matchMedia(MQ.motion).matches;
-      const etat = anime ? Flip.getState(cartes) : null;
-      cartes.forEach((c) => (c.hidden = f !== 'tous' && c.dataset.type !== f));
-      if (etat) {
-        Flip.killFlipsOf(cartes);
-        Flip.from(etat, {
-          duration: 0.6,
-          ease: 'power3.inOut',
-          absolute: true,
-          nested: true,
-          onEnter: (el) => gsap.fromTo(el, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }),
-          onLeave: (el) => gsap.to(el, { opacity: 0, duration: 0.3 }),
-          // Les ScrollTrigger éventuels se recalent après le changement de hauteur.
-          onComplete: () => {
-            // Une carte effacée doit revenir pleinement visible au prochain filtre.
-            cartes.forEach((c) => c.hidden && gsap.set(c, { clearProps: 'opacity,transform' }));
-            window.dispatchEvent(new Event('resize'));
-          },
-        });
-      }
-      // Annonce le nombre de projets affichés aux lecteurs d'écran.
-      const n = [...cartes].filter((c) => !c.hidden).length;
-      if (compte) compte.textContent = (compte.dataset.modele ?? '').replace('{n}', String(n));
+      const appliquer = () => {
+        boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        cartes.forEach((c) => (c.hidden = f !== 'tous' && c.dataset.type !== f));
+        // Annonce le nombre de projets affichés aux lecteurs d'écran.
+        const n = cartes.filter((c) => !c.hidden).length;
+        if (compte) compte.textContent = (compte.dataset.modele ?? '').replace('{n}', String(n));
+      };
+      if (document.startViewTransition && !reduit.matches) document.startViewTransition(appliquer);
+      else appliquer();
     }),
   );
 </script>

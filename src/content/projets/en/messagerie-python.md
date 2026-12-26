@@ -10,7 +10,7 @@ techno: [Python 3, socket, threading, TCP, UML]
 ordre: 4
 statut: termine
 terminal: messagerie-python
-couverture: ../../../assets/projets/messagerie-python/architecture.png
+schema: messagerie-python
 couvertureAlt: Diagram, a client connected to an SMTP server and a POP3 server, which share mailboxes stored as files.
 visuels:
   - src: ../../../assets/projets/messagerie-python/sequence-pop3.png

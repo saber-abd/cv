@@ -1,5 +1,5 @@
 // Capture d'une page du build servi en local (npm run preview).
-// node scripts/capture.mjs <chemin> <sortie.png> [--mobile] [--light] [--full] [--scroll=N] [--reduced]
+// node scripts/capture.mjs <chemin> <sortie.png> [--mobile] [--dark] [--full] [--scroll=N] [--reduced]
 import { chromium } from '@playwright/test';
 
 const [chemin = 'fr/', sortie = 'capture.png', ...opts] = process.argv.slice(2);
@@ -11,7 +11,7 @@ const page = await navigateur.newPage({
   deviceScaleFactor: 1,
   reducedMotion: a('reduced') ? 'reduce' : 'no-preference',
 });
-if (a('light')) await page.addInitScript(() => localStorage.setItem('cv-theme', 'light'));
+if (a('dark')) await page.addInitScript(() => localStorage.setItem('cv-theme', 'dark'));
 await page.goto(`http://localhost:4321/cv/${chemin}`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 if (scroll) {

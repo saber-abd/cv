@@ -13,6 +13,7 @@ describe('localizedPath', () => {
     expect(localizedPath('fr', 'home')).toBe('/cv/fr/');
     expect(localizedPath('en', 'projects')).toBe('/cv/en/projects/');
     expect(localizedPath('it', 'project', 'messagerie-python')).toBe('/cv/it/progetti/messagerie-python/');
+    expect(localizedPath('en', 'summary')).toBe('/cv/en/at-a-glance/');
   });
 });
 

@@ -1,0 +1,240 @@
+---
+import type { Lang } from '../../lib/path';
+import { t, type UiKey } from '../../i18n';
+import { CADRE, DEPART, FREQUENCES, calculer } from '../../lib/liaison';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+// État de départ calculé à la construction : le schéma et les chiffres sont lisibles sans JavaScript.
+const r = calculer(DEPART);
+const nombre = (n: number, d = 0) => n.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (n: number) => `${nombre(n * 100)}${lang === 'en' ? '' : '\u00a0'}%`;
+const etats = Object.fromEntries((['degagee', 'genee', 'coupee'] as const).map((e) => [e, t(lang, `liaison.etat.${e}` as UiKey)]));
+const haut = (y: number) => `${(y / CADRE.h) * 100}%`;
+---
+<div class="liaison" data-lang={lang} data-etat={r.etat} data-etats={JSON.stringify(etats)}>
+  <div class="conteneur py-14 md:py-20">
+    <div class="grid gap-x-10 gap-y-4 lg:grid-cols-[1fr_1.4fr]">
+      <h3 class="text-[clamp(1.6rem,2.8vw,2.25rem)] font-semibold leading-[1.08] tracking-[-0.03em]">{t(lang, 'liaison.titre')}</h3>
+      <p class="max-w-[62ch]">{t(lang, 'liaison.intro')}</p>
+    </div>
+
+    <div class="cadre mt-10" role="img" aria-label={t(lang, 'liaison.schema')}>
+      <svg viewBox={`0 0 ${CADRE.l} ${CADRE.h}`} preserveAspectRatio="none" aria-hidden="true">
+        <path class="relief" d={r.traces.relief} />
+        <line class="mat mat-a" x1="2" x2="2" y1={r.antennes.solA} y2={r.antennes.a} />
+        <line class="mat mat-b" x1={CADRE.l - 2} x2={CADRE.l - 2} y1={r.antennes.solB} y2={r.antennes.b} />
+      </svg>
+      <svg class="faisceau" viewBox={`0 0 ${CADRE.l} ${CADRE.h}`} preserveAspectRatio="none" aria-hidden="true">
+        <path class="zone" d={r.traces.zone} />
+        <path class="visee" d={r.traces.visee} />
+      </svg>
+      <span class="repere repere-a" style={`top:${haut(r.antennes.a)}`} aria-hidden="true">{t(lang, 'liaison.siteA')}</span>
+      <span class="repere repere-b" style={`top:${haut(r.antennes.b)}`} aria-hidden="true">{t(lang, 'liaison.siteB')}</span>
+      <span class="repere repere-relief" aria-hidden="true">{t(lang, 'liaison.relief')}</span>
+    </div>
+
+    <p class="etat mt-5 min-h-[3.2em] text-lg font-medium sm:min-h-0" role="status">{etats[r.etat]}</p>
+
+    <div class="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-[1.4fr_1fr]">
+      <div class="reglages grid gap-x-8 gap-y-5 sm:grid-cols-3">
+        <label>
+          <span class="intitule">{t(lang, 'liaison.distance')} <b data-sortie="distance">{DEPART.distance} km</b></span>
+          <input type="range" name="distance" min="5" max="50" step="1" value={DEPART.distance} aria-valuetext={`${DEPART.distance} km`} autocomplete="off" />
+        </label>
+        <label>
+          <span class="intitule">{t(lang, 'liaison.frequence')} <b data-sortie="frequence">{DEPART.frequence} GHz</b></span>
+          <input type="range" name="frequence" min="0" max={FREQUENCES.length - 1} step="1" value={FREQUENCES.indexOf(DEPART.frequence as 13)} aria-valuetext={`${DEPART.frequence} GHz`} autocomplete="off" />
+        </label>
+        <label>
+          <span class="intitule">{t(lang, 'liaison.hauteur')} <b data-sortie="hauteur">{DEPART.hauteur} m</b></span>
+          <input type="range" name="hauteur" min="20" max="80" step="1" value={DEPART.hauteur} aria-valuetext={`${DEPART.hauteur} m`} autocomplete="off" />
+        </label>
+      </div>
+      <dl class="grid content-start gap-y-2">
+        <div class="mesure"><dt>{t(lang, 'liaison.rayon')}</dt><dd data-mesure="rayon">{nombre(r.rayon, 1)} m</dd></div>
+        <div class="mesure"><dt>{t(lang, 'liaison.perte')}</dt><dd data-mesure="perte">{nombre(r.perte, 1)} dB</dd></div>
+        <div class="mesure"><dt>{t(lang, 'liaison.degagement')}</dt><dd data-mesure="degagement">{pct(r.degagement)}</dd></div>
+      </dl>
+    </div>
+    <p class="mt-8 max-w-[75ch] text-sm text-muted">{t(lang, 'liaison.note')}</p>
+  </div>
+</div>
+
+<style>
+  .liaison {
+    --signal: var(--accent);
+    background: var(--bg-2);
+  }
+  .liaison[data-etat='genee'],
+  .liaison[data-etat='coupee'] {
+    --signal: var(--alerte);
+  }
+  .cadre {
+    position: relative;
+    height: clamp(13rem, 32vw, 25rem);
+    border-bottom: 1px solid var(--fg);
+  }
+  .cadre svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .relief {
+    fill: var(--relief);
+  }
+  .mat,
+  .visee {
+    fill: none;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .mat {
+    stroke: var(--fg);
+    stroke-width: 3;
+  }
+  .visee {
+    stroke: var(--signal);
+  }
+  .liaison[data-etat='coupee'] .visee {
+    stroke-dasharray: 6 6;
+  }
+  .zone {
+    fill: color-mix(in oklab, var(--signal) 26%, transparent);
+    stroke: var(--signal);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .repere {
+    position: absolute;
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+  .repere-a,
+  .repere-b {
+    transform: translateY(calc(-100% - 0.9rem));
+  }
+  .repere-a {
+    left: 0;
+  }
+  .repere-b {
+    right: 0;
+  }
+  .repere-relief {
+    left: 56%;
+    bottom: 0.9rem;
+    transform: translateX(-50%);
+  }
+  .etat {
+    color: var(--signal);
+  }
+  .intitule {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .intitule b {
+    font-weight: 600;
+  }
+  /* 44 px de haut pour le doigt, piste fine au milieu. */
+  input[type='range'] {
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    accent-color: var(--accent);
+    touch-action: pan-y;
+  }
+  .mesure {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .mesure dd {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  :global(html:not(.js)) .reglages {
+    display: none;
+  }
+
+  /* Seconde animation de la page : le faisceau part du site A quand le schéma arrive à l'écran. */
+  @media (prefers-reduced-motion: no-preference) {
+    .liaison[data-trace] .faisceau {
+      clip-path: inset(-50% 100% -50% 0);
+    }
+    .liaison[data-trace='fait'] .faisceau {
+      clip-path: inset(-50% 0 -50% 0);
+      transition: clip-path 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+  }
+</style>
+
+<script>
+  import { CADRE, FREQUENCES, calculer } from '../../lib/liaison';
+
+  document.querySelectorAll<HTMLElement>('.liaison').forEach((bloc) => {
+    const lang = bloc.dataset.lang!;
+    const etats = JSON.parse(bloc.dataset.etats!);
+    const q = <T extends Element>(s: string) => bloc.querySelector<T>(s)!;
+    const champ = (n: string) => q<HTMLInputElement>(`input[name="${n}"]`);
+    const champs = { distance: champ('distance'), frequence: champ('frequence'), hauteur: champ('hauteur') };
+    const statut = q<HTMLElement>('.etat');
+    const nombre = (n: number, d = 0) => n.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
+
+    const dessiner = () => {
+      const reglages = {
+        distance: champs.distance.valueAsNumber,
+        frequence: FREQUENCES[champs.frequence.valueAsNumber],
+        hauteur: champs.hauteur.valueAsNumber,
+      };
+      const r = calculer(reglages);
+      for (const [nom, unite] of [['distance', 'km'], ['frequence', 'GHz'], ['hauteur', 'm']] as const) {
+        const texte = `${reglages[nom]} ${unite}`;
+        q(`[data-sortie="${nom}"]`).textContent = texte;
+        champs[nom].setAttribute('aria-valuetext', texte);
+      }
+      q('.relief').setAttribute('d', r.traces.relief);
+      q('.zone').setAttribute('d', r.traces.zone);
+      q('.visee').setAttribute('d', r.traces.visee);
+      const { a, b, solA, solB } = r.antennes;
+      for (const [mat, haut, sol] of [['.mat-a', a, solA], ['.mat-b', b, solB]] as const) {
+        q(mat).setAttribute('y1', String(sol));
+        q(mat).setAttribute('y2', String(haut));
+      }
+      q<HTMLElement>('.repere-a').style.top = `${(a / CADRE.h) * 100}%`;
+      q<HTMLElement>('.repere-b').style.top = `${(b / CADRE.h) * 100}%`;
+      q('[data-mesure="rayon"]').textContent = `${nombre(r.rayon, 1)} m`;
+      q('[data-mesure="perte"]').textContent = `${nombre(r.perte, 1)} dB`;
+      q('[data-mesure="degagement"]').textContent = `${nombre(r.degagement * 100)}${lang === 'en' ? '' : '\u00a0'}%`;
+      bloc.dataset.etat = r.etat;
+      // Annoncé seulement quand l'état change, pas à chaque cran du curseur.
+      if (statut.textContent !== etats[r.etat]) statut.textContent = etats[r.etat];
+    };
+    Object.values(champs).forEach((c) => c.addEventListener('input', dessiner));
+    // Retour arrière du navigateur : les curseurs peuvent revenir avec une autre valeur que celle du HTML.
+    addEventListener('pageshow', dessiner);
+
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      bloc.dataset.trace = 'attente';
+      new IntersectionObserver(
+        ([e], io) => {
+          if (!e.isIntersecting) return;
+          io.disconnect();
+          bloc.dataset.trace = 'fait';
+        },
+        { threshold: 0.5 },
+      ).observe(q('.cadre'));
+    }
+  });
+</script>

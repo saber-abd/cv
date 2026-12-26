@@ -1,35 +1,107 @@
 ---
-import type { Lang } from '../../lib/path';
+import type { Competence } from '../../data';
+import { localizedPath, type Lang } from '../../lib/path';
 import { t } from '../../i18n';
 import { getCv } from '../../data';
+import { getProjets } from '../../lib/projets';
 
 interface Props {
   lang: Lang;
-  ms: string;
 }
-const { lang, ms } = Astro.props;
+const { lang } = Astro.props;
 const { competences } = getCv(lang);
+const titres = new Map((await getProjets(lang)).map((p) => [p.slug, p.data.titre]));
+const cible = (lien: string) => {
+  if (lien === 'alternance') return { href: '#alternance', nom: t(lang, 'nav.alternance') };
+  const nom = titres.get(lien);
+  if (!nom) throw new Error(`Compétence reliée à un projet inconnu : ${lien}`);
+  return { href: localizedPath(lang, 'project', lien), nom };
+};
+const groupes: { cle: string; titre: string; liste: Competence[] }[] = [
+  { cle: 'pratique', titre: t(lang, 'competences.pratique'), liste: competences.pratique },
+  { cle: 'notions', titre: t(lang, 'competences.notions'), liste: competences.notions },
+];
 ---
-<section id="competences" data-saut data-saut-nom={t(lang, 'section.competences')} data-saut-ms={ms} class="border-t border-line">
-  <div class="conteneur grid gap-x-8 gap-y-12 py-28 md:py-40 lg:grid-cols-12">
-    <h2 class="text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.03em] lg:col-span-4">{t(lang, 'competences.titre')}</h2>
-    <div class="grid gap-12 sm:grid-cols-2 lg:col-span-8">
-      <div>
-        <h3 class="font-medium">{t(lang, 'competences.pratique')}</h3>
-        <ul class="mt-5 border-b border-line" data-reveal-group>
-          {competences.pratique.map((c) => (
-            <li class="border-t border-line py-3 text-[clamp(1.15rem,1.6vw,1.35rem)]">{c}</li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <h3 class="font-medium text-muted">{t(lang, 'competences.notions')}</h3>
-        <ul class="mt-5 border-b border-line text-muted" data-reveal-group>
-          {competences.notions.map((c) => (
-            <li class="border-t border-line py-3">{c}</li>
-          ))}
-        </ul>
-      </div>
+<section id="competences" class="border-t border-line">
+  <div class="conteneur section">
+    <h2 class="titre-section">{t(lang, 'competences.titre')}</h2>
+    <p class="mt-4 max-w-[56ch] text-muted">{t(lang, 'competences.intro')}</p>
+    <div class="mt-12 grid gap-x-10 gap-y-12 md:mt-16 md:grid-cols-2">
+      {groupes.map((g) => (
+        <div class="groupe" data-groupe={g.cle}>
+          <h3 class="font-medium text-muted">{g.titre}</h3>
+          <ul class="mt-4 border-b border-line">
+            {g.liste.map((c, i) => (
+              <li class="competence border-t border-line">
+                {c.preuves.length === 0 ? (
+                  <p class="nom-competence">{c.nom}</p>
+                ) : (
+                  <details name={`competences-${g.cle}`} open={g.cle === 'pratique' && i === 0}>
+                    <summary class="nom-competence">
+                      {c.nom}
+                      <svg class="plus" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5" /></svg>
+                    </summary>
+                    <ul class="pb-5">
+                      {c.preuves.map((p) => {
+                        const lien = p.lien ? cible(p.lien) : undefined;
+                        return (
+                          <li class="preuve">
+                            {p.texte}
+                            {lien && <a class="lien-souligne preuve-lien" href={lien.href}>{lien.nom}</a>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   </div>
 </section>
+
+<style>
+  .nom-competence {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding-block: 0.6rem;
+    font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--accent);
+  }
+  .plus {
+    flex: none;
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+  details[open] .plus {
+    transform: rotate(45deg);
+  }
+  .preuve {
+    max-width: 58ch;
+    padding-bottom: 0.4rem;
+    color: var(--muted);
+  }
+  .preuve-lien {
+    display: block;
+    width: fit-content;
+    padding-block: 0.35rem;
+    color: var(--accent);
+  }
+</style>
