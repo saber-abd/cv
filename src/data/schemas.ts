@@ -124,6 +124,32 @@ export const SCHEMAS: Record<string, SchemaProjet> = {
       it: 'Le linee tratteggiate mostrano ciò che parte dopo la registrazione: un errore in quel punto non fa perdere la prenotazione.',
     },
   },
+  'design-demarche': {
+    noeuds: [
+      { titre: { fr: 'Objectif', en: 'Goal', it: 'Obiettivo' }, detail: { fr: 'un geste par page', en: 'one gesture a page', it: 'un gesto a pagina' }, large: [6, 60, 152, 74], etroite: [8, 6, 160, 62] },
+      { titre: { fr: 'Règles écrites', en: 'Written rules', it: 'Regole scritte' }, detail: { fr: 'budget, interdits', en: 'budget, limits', it: 'budget, divieti' }, large: [176, 60, 152, 74], etroite: [192, 6, 160, 62] },
+      { titre: { fr: 'Agents IA', en: 'AI agents', it: 'Agenti IA' }, detail: { fr: 'un par univers', en: 'one per world', it: 'uno per universo' }, large: [346, 60, 152, 74], etroite: [192, 116, 160, 62] },
+      { titre: { fr: 'Captures', en: 'Screenshots', it: 'Schermate' }, detail: { fr: 'critiquées', en: 'reviewed', it: 'esaminate' }, large: [516, 60, 152, 74], etroite: [8, 116, 160, 62] },
+      { titre: { fr: 'Tests', en: 'Tests', it: 'Test' }, detail: { fr: 'chaque geste', en: 'every gesture', it: 'ogni gesto' }, large: [516, 250, 152, 74], etroite: [8, 226, 160, 62] },
+      { titre: { fr: 'Mon ordinateur', en: 'My computer', it: 'Il mio computer' }, detail: { fr: 'fluidité mesurée', en: 'smoothness', it: 'fluidità misurata' }, large: [346, 250, 152, 74], etroite: [192, 226, 160, 62] },
+      { titre: { fr: 'En ligne', en: 'Online', it: 'Online' }, detail: { fr: 'après mon accord', en: 'once I agree', it: 'dopo il mio sì' }, large: [176, 250, 152, 74], etroite: [192, 336, 160, 62] },
+    ],
+    traits: [
+      { large: 'M158 97H176', etroite: 'M168 37H192' },
+      { large: 'M328 97H346', etroite: 'M272 68V116' },
+      { large: 'M498 97H516', etroite: 'M192 134H168' },
+      { large: 'M592 134V250', etroite: 'M88 178V226' },
+      { large: 'M516 287H498', etroite: 'M168 257H192' },
+      { large: 'M346 287H328', etroite: 'M272 288V336' },
+      { large: 'M556 134V172H458V134', etroite: 'M168 160H192', pointille: true },
+      { large: 'M422 250V134', etroite: 'M272 226V178', pointille: true },
+    ],
+    note: {
+      fr: 'En pointillé, les retours : une image ratée ou une page trop lente repart en correction.',
+      en: 'Dashed lines are the way back: a poor image or a slow page goes back to be fixed.',
+      it: 'Tratteggiati, i ritorni: un’immagine non riuscita o una pagina lenta torna in correzione.',
+    },
+  },
   'droits-lignes': {
     noeuds: [
       { titre: { fr: 'Gérant, admin', en: 'Owner, admin', it: 'Titolare, admin' }, detail: { fr: 'lit, modifie, modère', en: 'read, edit, moderate', it: 'legge, scrive, modera' }, large: [6, 6, 184, 74], etroite: [4, 6, 166, 62] },

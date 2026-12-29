@@ -28,6 +28,17 @@ const projets = defineCollection({
       film: z.object({ nom: z.string(), affiche: image(), legende: z.string() }).optional(),
       /** Courtes vidéos muettes : les gestes d'une démo, par exemple. */
       sequences: z.array(z.object({ nom: z.string(), affiche: image(), legende: z.string() })).default([]),
+      /** Un cadre et plusieurs extraits au choix. `etapes` : les extraits se suivent et montrent le même mouvement. */
+      galeries: z
+        .array(
+          z.object({
+            id: z.string(),
+            titre: z.string(),
+            etapes: z.boolean().default(false),
+            elements: z.array(z.object({ nom: z.string(), texte: z.string(), alt: z.string(), video: z.string(), affiche: image() })),
+          }),
+        )
+        .default([]),
       /** Autres schémas de src/data/schemas.ts, montrés sous le texte. */
       schemas: z.array(z.object({ nom: z.string(), titre: z.string(), alt: z.string() })).default([]),
       /** Échange de messages de src/data/echanges.ts. */

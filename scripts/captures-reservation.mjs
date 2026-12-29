@@ -6,7 +6,7 @@ const base = 'https://reservation-platform.demonstration-pro.workers.dev/';
 const sortie = process.argv[2] ?? '.';
 const b = await chromium.launch();
 const ouvrir = async (chemin) => {
-  const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5 });
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   await p.goto(base + chemin, { waitUntil: 'load', timeout: 40000 });
   await p.getByRole('button', { name: 'Tout refuser' }).click({ timeout: 4000 }).catch(() => {});
   await p.waitForTimeout(4500);
@@ -20,7 +20,7 @@ await Promise.all([
     await p.waitForTimeout(900);
     await p.locator('[data-heures] label').nth(4).click();
     await p.locator('[data-reserver]').click();
-    await p.waitForTimeout(3500);
+    await p.waitForTimeout(6500);
     await p.locator('[data-essai]').screenshot({ path: `${sortie}/essai.png` });
   })(),
   // Tableau de bord du garage, aperçu public, thème foncé.
