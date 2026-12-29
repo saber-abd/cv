@@ -72,3 +72,70 @@ test('projet de réservation : les vidéos se chargent à l’approche et la pau
   });
   await expect.poll(() => pont.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
 });
+
+test.describe('projet de réservation : galeries', () => {
+  const page3d = 'fr/projets/plateforme-reservation/';
+
+  test('un seul extrait est chargé à la fois, celui qu’on choisit', async ({ page }) => {
+    await page.goto(page3d);
+    const g = page.locator('[data-galerie="univers"]');
+    const videos = g.locator('video');
+    await expect(videos).toHaveCount(9);
+    await expect(g.locator('video[src]')).toHaveCount(0);
+    await g.evaluate((e) => e.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await expect(g.locator('video[src]')).toHaveCount(1);
+    const montre = g.getByRole('button', { name: 'La montre' });
+    await montre.click();
+    await expect(montre).toHaveAttribute('aria-pressed', 'true');
+    await expect(g.locator('button[aria-pressed="true"]')).toHaveCount(1);
+    await expect(videos.nth(1)).toHaveAttribute('src', /\/cv\/video\/design\/montre\.mp4$/);
+    await expect(g.locator('video[src]')).toHaveCount(2);
+    await expect(g.locator('figcaption p:visible')).toHaveText(/^La montre\./);
+    await expect(g.locator('.vue:visible')).toHaveCount(1);
+  });
+
+  test('au clavier, et la pause est gardée d’un extrait à l’autre', async ({ page }) => {
+    await page.goto(page3d);
+    const g = page.locator('[data-galerie="etapes-3d"]');
+    await g.evaluate((e) => e.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await g.locator('.commande').evaluate((b: HTMLButtonElement) => {
+      b.hidden = false;
+      b.click();
+    });
+    await g.getByRole('button', { name: /Volume/ }).focus();
+    await page.keyboard.press('Enter');
+    await expect(g.locator('figcaption p:visible')).toHaveText(/^Volume\./);
+    await expect(g.getByRole('button', { name: 'Lire la vidéo' })).toBeVisible();
+    expect(await g.locator('video').evaluateAll((l) => (l as HTMLVideoElement[]).every((v) => v.paused))).toBe(true);
+  });
+
+  test('mouvement réduit : les images changent, aucune vidéo ne se charge', async ({ browser }) => {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.goto(page3d);
+    const g = page.locator('[data-galerie="etapes-3d"]');
+    await g.evaluate((e) => e.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await g.getByRole('button', { name: /Lumière/ }).click();
+    await expect(g.locator('.vue:visible img')).toHaveAttribute('alt', /ombre/);
+    await expect(g.locator('video[src]')).toHaveCount(0);
+    await page.close();
+  });
+
+  test('sans JavaScript : une image et tous les textes', async ({ browser }) => {
+    const page = await browser.newPage({ javaScriptEnabled: false });
+    await page.goto(page3d);
+    const g = page.locator('[data-galerie="univers"]');
+    await expect(g.locator('.vue:visible')).toHaveCount(1);
+    await expect(g.locator('figcaption p:visible')).toHaveCount(9);
+    await expect(g.locator('.choix')).toBeHidden();
+    await page.close();
+  });
+
+  test('chaque schéma et chaque galerie sont dans le texte, une seule fois', async ({ page }) => {
+    for (const chemin of [page3d, 'en/projects/plateforme-reservation/', 'it/progetti/plateforme-reservation/']) {
+      await page.goto(chemin);
+      await expect(page.locator('.media [data-galerie]')).toHaveCount(2);
+      await expect(page.locator('.media .schema')).toHaveCount(3);
+      await expect(page.locator('article .schema')).toHaveCount(3);
+    }
+  });
+});

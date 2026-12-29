@@ -397,10 +397,14 @@ const { lang } = Astro.props;
       if (!id) id = requestAnimationFrame(boucle);
     };
 
+    let repos: [number, number] | undefined;
     addEventListener(
       'pointermove',
       (e) => {
         if (e.pointerType === 'touch') return;
+        // Au chargement, le navigateur envoie parfois un « mouvement » alors que la souris n'a pas bougé : on attend un vrai déplacement.
+        repos ??= [e.clientX, e.clientY];
+        if (!document.documentElement.classList.contains('curseur-actif') && repos[0] === e.clientX && repos[1] === e.clientY) return;
         // Le curseur natif ne s'efface qu'au premier mouvement : jamais d'écran sans curseur.
         document.documentElement.classList.add('curseur-actif');
         if (racine.dataset.visible !== 'true' && mode !== 'natif') {

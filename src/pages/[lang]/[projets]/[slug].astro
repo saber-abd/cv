@@ -6,6 +6,7 @@ import Sequence from '../../../components/Sequence.astro';
 import Terminal from '../../../components/Terminal.astro';
 import Visionneuse from '../../../components/projets/Visionneuse.astro';
 import Schema from '../../../components/projets/Schema.astro';
+import Galerie from '../../../components/projets/Galerie.astro';
 import Echange from '../../../components/projets/Echange.astro';
 import { getProjets, projetSuivant, type ProjetEntry } from '../../../lib/projets';
 import { LANGS, SEGMENT_PROJETS, localizedPath, type Lang } from '../../../lib/path';
@@ -25,7 +26,16 @@ export async function getStaticPaths() {
 const { projet } = Astro.props as { projet: ProjetEntry };
 const lang = Astro.params.lang as Lang;
 const d = projet.data;
-const { Content, headings } = await render(projet);
+const { headings } = await render(projet);
+// Une ligne « <!-- media:nom --> » dans le texte place à cet endroit une galerie, un schéma ou les séquences du projet.
+const morceaux = (projet.rendered?.html ?? '').split(/<!--\s*media:([\w-]+)\s*-->/);
+const places = morceaux.filter((_, i) => i % 2 === 1);
+for (const m of places) {
+  if (m !== 'sequences' && !d.galeries.some((g) => g.id === m) && !d.schemas.some((s) => s.nom === m)) throw new Error(`Média inconnu dans ${projet.id} : ${m}`);
+}
+for (const g of d.galeries) if (!places.includes(g.id)) throw new Error(`Galerie jamais placée dans ${projet.id} : ${g.id}`);
+const sequencesEnBas = d.sequences.length > 0 && !places.includes('sequences');
+const schemasEnBas = d.schemas.filter((s) => !places.includes(s.nom));
 const suivant = await projetSuivant(lang, projet.slug);
 const grands = await Promise.all(d.visuels.map((v) => getImage({ src: v.src, width: 1800, format: 'webp' })));
 const session = d.terminal ? terminaux[d.terminal] : undefined;
@@ -37,8 +47,8 @@ const meta: [UiKey, string][] = [
 if (d.duree) meta.push(['projet.duree', d.duree]);
 const entrees = sommaire(headings, [
   d.echange !== undefined && { id: 'echange', texte: t(lang, 'projet.echange') },
-  d.sequences.length > 0 && { id: 'sequences', texte: t(lang, 'projet.sequences') },
-  d.schemas.length > 0 && { id: 'schemas', texte: t(lang, 'projet.schemas') },
+  sequencesEnBas && { id: 'sequences', texte: t(lang, 'projet.sequences') },
+  schemasEnBas.length > 0 && { id: 'schemas', texte: t(lang, 'projet.schemas') },
   d.visuels.length > 0 && { id: 'visuels', texte: t(lang, 'projet.visuels') },
   session !== undefined && { id: 'session', texte: t(lang, 'projet.terminal') },
 ]);
@@ -95,9 +105,31 @@ const entrees = sommaire(headings, [
 
       <div class="min-w-0">
         {d.film && <Sequence lang={lang} nom={d.film.nom} affiche={d.film.affiche} legende={d.film.legende} class="film mb-14" />}
-        <div class="prose-projet"><Content /></div>
+        {morceaux.map((m, i) => {
+          if (i % 2 === 0) return m.trim() && <div class="prose-projet" set:html={m} />;
+          const galerie = d.galeries.find((g) => g.id === m);
+          const schema = d.schemas.find((s) => s.nom === m);
+          return (
+            <div class="media">
+              {galerie && <Galerie lang={lang} galerie={galerie} />}
+              {schema && (
+                <div class="bloc p-4 sm:p-8">
+                  <h3 class="mb-6 font-semibold">{schema.titre}</h3>
+                  <Schema lang={lang} nom={schema.nom} alt={schema.alt} avecNote />
+                </div>
+              )}
+              {m === 'sequences' && (
+                <div class="grid gap-x-6 gap-y-8 sm:grid-cols-2">
+                  {d.sequences.map((s, k) => (
+                    <Sequence lang={lang} nom={s.nom} affiche={s.affiche} legende={s.legende} class={k === 0 && d.sequences.length % 2 === 1 ? 'sm:col-span-2' : undefined} />
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
 
-        {d.sequences.length > 0 && (
+        {sequencesEnBas && (
           <section class="mt-16" id="sequences" aria-labelledby="titre-sequences">
             <h2 id="titre-sequences" class="titre-ajout">{t(lang, 'projet.sequences')}</h2>
             <div class="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2">
@@ -115,10 +147,10 @@ const entrees = sommaire(headings, [
           </section>
         )}
 
-        {d.schemas.length > 0 && (
+        {schemasEnBas.length > 0 && (
           <section class="mt-16" id="schemas" aria-labelledby="titre-schemas">
             <h2 id="titre-schemas" class="titre-ajout">{t(lang, 'projet.schemas')}</h2>
-            {d.schemas.map((s) => (
+            {schemasEnBas.map((s) => (
               <div class="bloc mt-6 p-4 sm:p-8">
                 <h3 class="mb-6 font-semibold">{s.titre}</h3>
                 <Schema lang={lang} nom={s.nom} alt={s.alt} avecNote />
@@ -226,7 +258,13 @@ const entrees = sommaire(headings, [
     font-weight: 600;
     letter-spacing: -0.02em;
   }
-  .prose-projet :global(h2:first-child) {
+  .media {
+    margin-top: 2rem;
+  }
+  .media + .prose-projet {
+    margin-top: 2.25rem;
+  }
+  .prose-projet:not(.media + .prose-projet) :global(h2:first-child) {
     margin-top: 0;
   }
   .prose-projet :global(p),
@@ -250,6 +288,39 @@ const entrees = sommaire(headings, [
     width: 5px;
     height: 5px;
     background: var(--accent);
+  }
+  .prose-projet :global(ol) {
+    margin-top: 1.1rem;
+    max-width: 68ch;
+    padding-left: 1.5rem;
+    list-style: decimal;
+  }
+  .prose-projet :global(ol > li::before) {
+    content: none;
+  }
+  .prose-projet :global(ol > li::marker) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .prose-projet :global(a) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+  .prose-projet :global(table) {
+    margin-top: 1.5rem;
+    width: 100%;
+    max-width: 44rem;
+    border-collapse: collapse;
+  }
+  .prose-projet :global(:is(th, td)) {
+    padding: 0.6rem 1rem 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-projet :global(th) {
+    font-weight: 600;
   }
   .prose-projet :global(strong) {
     font-weight: 600;
